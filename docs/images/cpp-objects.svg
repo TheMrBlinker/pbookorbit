@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="610" viewBox="0 0 960 610" role="img" aria-label="QML reaches bookOrbit and the other context properties set in main.cpp. bookOrbit, the BookOrbitClient, owns theme, recentSearches, details, the book lists (library, search, booksOf), the group lists (collections, series, authors, authorSeries) with their shared GroupDetails, and the session. The lists call the BookOrbit server through Session. Covers, Downloads and BookFinder take a Session pointer, and BookFinder uses Downloads. Most parts take the Database. The updater fetches GitHub releases. accessibility holds the system's text settings.">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="610" viewBox="0 0 960 610" role="img" aria-label="QML reaches bookOrbit and the other context properties set in main.cpp. bookOrbit, the BookOrbitClient, owns theme, recentSearches, details, the content filter every list shares and search's own (filter, searchFilter), the book lists (library, search, booksOf), the group lists (collections, series, authors, authorSeries) with their shared GroupDetails, and the session. The lists call the BookOrbit server through Session. Covers, Downloads and BookFinder take a Session pointer, and BookFinder uses Downloads. Most parts take the Database. The updater fetches GitHub releases. accessibility holds the system's text settings.">
   <style>
     svg { font-family: "IBM Plex Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
     text { font-size: 12px; }
@@ -62,15 +62,18 @@
   <text class="name" x="36" y="120">bookOrbit</text>
   <text class="muted" x="118" y="120">BookOrbitClient: owns the parts, keeps them in step</text>
 
-  <rect class="box" x="36" y="134" width="180" height="50" rx="4"/>
+  <rect class="box" x="36" y="134" width="134" height="50" rx="4"/>
   <text x="48" y="155">theme</text>
   <text class="muted" x="48" y="173">accent, monograms</text>
-  <rect class="box" x="230" y="134" width="180" height="50" rx="4"/>
-  <text x="242" y="155">recentSearches</text>
-  <text class="muted" x="242" y="173">kept until sign-out</text>
-  <rect class="box" x="424" y="134" width="180" height="50" rx="4"/>
-  <text x="436" y="155">details</text>
-  <text class="muted" x="436" y="173">saved for offline</text>
+  <rect class="box" x="180" y="134" width="134" height="50" rx="4"/>
+  <text x="192" y="155">recentSearches</text>
+  <text class="muted" x="192" y="173">until sign-out</text>
+  <rect class="box" x="324" y="134" width="134" height="50" rx="4"/>
+  <text x="336" y="155">details</text>
+  <text class="muted" x="336" y="173">saved for offline</text>
+  <rect class="box" x="468" y="134" width="136" height="50" rx="4"/>
+  <text x="480" y="155">filter</text>
+  <text class="muted" x="480" y="173">+ searchFilter</text>
 
   <!-- Book lists -->
   <rect class="box" x="36" y="204" width="270" height="156" rx="4"/>

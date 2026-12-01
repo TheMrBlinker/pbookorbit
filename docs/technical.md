@@ -22,7 +22,8 @@ the [README](../README.md#development), and firmware and SDK findings are in
 `main.cpp` builds the long-lived objects and gives them to QML as context properties.
 
 The largest, `bookOrbit` (`BookOrbitClient`), owns one object per job and keeps them in
-step: the session, theme, recent searches, details, three book lists and four group lists.
+step: the session, the filters, theme, recent searches, details, three book lists and four
+group lists.
 QML reaches them through it, as `bookOrbit.session.online` or `bookOrbit.collections.load()`.
 
 Every request to the server goes through `Session`. Covers, Downloads and BookFinder take
@@ -211,6 +212,8 @@ Each device gets its own session, listed in the BookOrbit account as "PocketBook
 <model>". The password isn't stored. The session's refresh token is, in the app's
 database. Signing out ends the session on the server.
 
+![Opening the app, signing in and ending a session, and how each reaches the lists](images/startup-signin.svg)
+
 ## Offline
 
 ### Online or not
@@ -233,6 +236,8 @@ user taps or presses a key, at most every 3 seconds, and checks the server again
 has. The user can also ask, with Reconnect or Connect (`goOnline()`).
 
 A session refresh that fails offline keeps the session.
+
+![What makes the app offline, what brings it back, and what changes either way](images/online-offline.svg)
 
 ### Signed out with no network
 
@@ -392,6 +397,8 @@ Ebooks download to `/mnt/ext1/Books` and audiobooks to `/mnt/ext1/Audio Books`. 
 download the app asks the system to rescan, so the book appears in the system library.
 Ebooks open in the system reader, and audiobooks in the Audiobooks app
 (`/ebrmain/bin/audio_books.app`).
+
+![A download from the dialog to the file, and what follows it](images/download.svg)
 
 ### Find books on this device
 

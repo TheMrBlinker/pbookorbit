@@ -69,8 +69,9 @@
   <text class="name" x="720" y="173" text-anchor="middle">SeriesList</text>
   <text class="muted" x="720" y="193" text-anchor="middle">a few per lookup</text>
   <rect class="box" x="804" y="150" width="136" height="60" rx="4"/>
-  <text class="name" x="872" y="173" text-anchor="middle">AuthorList</text>
-  <text class="muted" x="872" y="193" text-anchor="middle">a few per lookup, row()</text>
+  <text class="name" x="872" y="171" text-anchor="middle">AuthorList</text>
+  <text class="muted" x="872" y="189" text-anchor="middle">a few per lookup</text>
+  <text class="muted" x="872" y="203" text-anchor="middle">row()</text>
 
   <line class="line" x1="720" y1="244" x2="720" y2="212" marker-end="url(#l-extends)"/>
   <text class="muted" x="736" y="233">extends</text>
