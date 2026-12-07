@@ -102,6 +102,21 @@ AppTestCase {
                 ["1 - Prologue.mp3", "2 - Chapter 1.mp3", "3 - Chapter 2.mp3"])
     }
 
+    // A book in disc folders (Disc 1/01 - Track.mp3, Disc 2/01 - Track.mp3) comes as files
+    // of the same name, in disc order: they keep it, numbered
+    function test_aMultiDiscAudiobooksTracksStayInDiscOrder() {
+        openHobbit()
+        serveHobbit(["01 - Track.mp3", "02 - Track.mp3", "01 - Track.mp3"])
+
+        mouseClick(bookRow("The Hobbit"))
+        tapText("Download")
+
+        expectOpenedInPlayer("/Audio Books/The Hobbit/1 - 01 - Track.mp3")
+        compare(testApp.filesIn("Audio Books/The Hobbit"),
+                ["1 - 01 - Track.mp3", "2 - 02 - Track.mp3", "3 - 01 - Track (2).mp3"])
+        expectOnDevice("The Hobbit", "mp3")
+    }
+
     // A track that fails takes the ones before it with it
     function test_anAudiobookThatFailsPartWayLeavesNothingBehind() {
         openHobbit()
