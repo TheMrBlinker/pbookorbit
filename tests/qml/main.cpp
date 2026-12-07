@@ -65,6 +65,12 @@ public:
         return QDir(QString::fromUtf8(FLASHDIR "/") + folder).entryList(QDir::Files | QDir::Hidden, QDir::Name);
     }
 
+    // The folders in a folder of the device's storage, e.g. "Audio Books", by name
+    Q_INVOKABLE QStringList foldersIn(const QString &folder) const
+    {
+        return QDir(QString::fromUtf8(FLASHDIR "/") + folder).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+    }
+
     // The files cached for a cover or photo, by name: "7" for book 7's cover, "author-7"
     // for author 7's photo
     Q_INVOKABLE QStringList coverFiles(const QString &name) const
