@@ -6,6 +6,7 @@
 #include "core/formats.h"
 #include "core/openbook.h"
 #include "core/session.h"
+#include "core/systemlibrary.h"
 
 #include <common_utilities/einkinterface.h>
 #include <inkview.h>
@@ -14,6 +15,7 @@
 #include <QNetworkReply>
 #include <QRegularExpression>
 #include <QStorageInfo>
+#include <QTimer>
 #include <QUrl>
 
 // Download folders: ebooks to Books, audiobooks to Audio Books (where the audiobook player
@@ -296,9 +298,15 @@ void Downloads::download(const QVariantMap &book, int fileId)
     }
     if (m_tracks.size() > 1) {
         // A folder of its own, as the audiobook player expects of a book in several files,
-        // without mixing it into another book's folder of the same name
+        // without mixing it into another book's folder of the same name. An empty one will
+        // do, as one left when its tracks were deleted some other way.
+        const auto taken = [](const QString &path) {
+            return QFileInfo::exists(path)
+                && !(QFileInfo(path).isDir()
+                     && QDir(path).isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System));
+        };
         QString path = QString("%1/%2").arg(m_folder, m_title);
-        for (int n = 2; QFileInfo::exists(path); n++)
+        for (int n = 2; taken(path); n++)
             path = QString("%1/%2 (%3)").arg(m_folder, m_title).arg(n);
         if (!QDir().mkpath(path)) {
             finish(QString("Can't create a folder in %1").arg(folderName));
@@ -590,6 +598,71 @@ bool Downloads::openWith(int bookId, const QString &format, const QString &app)
     return true;
 }
 
+bool Downloads::play(const QString &path)
+{
+    // OpenBook() uses extensions.cfg, which lists no audiobook formats (only mp3, for the
+    // music player), so it fails with "Unknown book type". The audiobook app takes
+    // --bookPlay <path> (see its parseArguments()). OpenTask starts it, or passes the
+    // arguments to a running instance and brings it forward.
+    const QByteArray file = path.toUtf8();
+    const char *args[] = {"--bookPlay", file.constData()};
+    const int rc = OpenTask(AUDIOBOOKS_APP, 2, args, TASK_MAKEACTIVE);
+    (rc < 0 ? diagnostics::log : diagnostics::trace)(QString("OpenTask %1 --bookPlay %2 -> %3").arg(AUDIOBOOKS_APP, path).arg(rc));
+    return rc >= 0;
+}
+
+// How often to look whether the player has added a book, and how long for. Where its
+// database can't be read, it plays after PLAY_UNKNOWN_MS.
+static const int PLAY_POLL_MS = 500;
+static const int PLAY_GIVE_UP_MS = 30000;
+static const int PLAY_UNKNOWN_MS = 5000;
+
+bool Downloads::addThenPlay(const QStringList &tracks)
+{
+    // --bookPlay on one MP3 track makes a book of that track alone: the player's search
+    // of its folder for the book's other tracks never matches them (firmware 6.10), and
+    // they become a second book when it next looks through Audio Books. Paths given
+    // without --bookPlay it adds together, grouped as its own scan groups them (by folder,
+    // album, artist and year), so it plays the whole book once that's done.
+    QList<QByteArray> files;
+    for (const QString &track : tracks)
+        files.append(track.toUtf8());
+    std::vector<const char *> args;
+    for (const QByteArray &file : files)
+        args.push_back(file.constData());
+    const int rc = OpenTask(AUDIOBOOKS_APP, int(args.size()), args.data(), TASK_MAKEACTIVE);
+    (rc < 0 ? diagnostics::log : diagnostics::trace)(
+        QString("OpenTask %1 with %2 tracks to add -> %3").arg(AUDIOBOOKS_APP).arg(tracks.size()).arg(rc));
+    if (rc < 0)
+        return false;
+
+    if (!m_playTimer) {
+        m_playTimer = new QTimer(this);
+        m_playTimer->setInterval(PLAY_POLL_MS);
+        connect(m_playTimer, &QTimer::timeout, this, &Downloads::playWhenAdded);
+    }
+    m_playPath = tracks.first();
+    m_playWaiting.start();
+    m_playTimer->start();
+    return true;
+}
+
+void Downloads::playWhenAdded()
+{
+    const std::optional<bool> added = systemlibrary::inAudiobookPlayer(m_playPath);
+    const qint64 waited = m_playWaiting.elapsed();
+    if (added == true || (!added && waited >= PLAY_UNKNOWN_MS)) {
+        m_playTimer->stop();
+        diagnostics::trace(QString("audiobook player %1 after %2 ms")
+                             .arg(added ? "has the book" : "may have the book").arg(waited));
+        play(m_playPath);
+    } else if (waited >= PLAY_GIVE_UP_MS) {
+        // It shows its library, where the book will be once it's added
+        m_playTimer->stop();
+        diagnostics::log(QString("audiobook player hasn't added %1 after %2 ms").arg(m_playPath).arg(waited));
+    }
+}
+
 bool Downloads::open(int bookId, const QString &kind)
 {
     // The ebook, if both are present, and an audiobook's first track (its files are
@@ -606,15 +679,15 @@ bool Downloads::open(int bookId, const QString &kind)
     if (path.isEmpty())
         return false;
     if (isAudioFormat(QFileInfo(path).suffix())) {
-        // OpenBook() uses extensions.cfg, which lists no audiobook formats (only mp3, for
-        // the music player), so it fails with "Unknown book type". The audiobook app takes
-        // --bookPlay <path> (see its parseArguments()). OpenTask starts it, or passes the
-        // arguments to a running instance and brings it forward.
-        const QByteArray file = path.toUtf8();
-        const char *args[] = {"--bookPlay", file.constData()};
-        const int rc = OpenTask(AUDIOBOOKS_APP, 2, args, TASK_MAKEACTIVE);
-        (rc < 0 ? diagnostics::log : diagnostics::trace)(QString("OpenTask %1 --bookPlay %2 -> %3").arg(AUDIOBOOKS_APP, path).arg(rc));
-        return rc >= 0;
+        // All of its tracks, in track order, if it has several
+        QStringList tracks;
+        for (const QString &candidate : m_database->bookFiles(bookId)) {
+            if (QFileInfo::exists(candidate) && isAudioFormat(QFileInfo(candidate).suffix()))
+                tracks.append(candidate);
+        }
+        if (tracks.size() > 1 && systemlibrary::inAudiobookPlayer(path) != true)
+            return addThenPlay(tracks);
+        return play(path);
     }
     // Adds it to the system's recent books, and returns here when the reader closes
     const int rc = openBook(path.toUtf8(), "", OB_ADDTOLAST | OB_WITHRETURN);
