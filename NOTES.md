@@ -114,7 +114,8 @@ other tracks are added later, together, when the player goes through Audio Books
 `createMp3AudioBooks()` makes one book of each key. So the app gives the player all of a
 book's tracks as plain paths first, which it adds together, and sends `--bookPlay` once its
 database lists the first track (`Downloads::addThenPlay()`); a track already in a book
-plays that book.
+plays that book. Confirmed on the Era Color (9 December 2026): downloaded again this way,
+the 14 tracks became one book and played from the first.
 
 `OpenTask(path, argc, argv, TASK_MAKEACTIVE)` starts it with `path` put in front of
 `argv`, or, if it is already running, sends the arguments to it and brings it to the
