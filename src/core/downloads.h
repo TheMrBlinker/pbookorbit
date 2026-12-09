@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include <QFile>
 #include <QHash>
 #include <QObject>
@@ -13,6 +14,7 @@
 class Session;
 class Database;
 class QNetworkReply;
+class QTimer;
 
 // Downloads books to the device and opens them in the system reader.
 //
@@ -69,7 +71,9 @@ public:
     Q_INVOKABLE void download(const QVariantMap &book, int fileId = -1);
     Q_INVOKABLE void cancel();
     // Opens a downloaded book: ebooks in the reader, audiobooks in the audiobook app. The
-    // ebook if both are on the device, unless kind ("ebook" or "audiobook") says which.
+    // ebook if both are on the device, unless kind ("ebook" or "audiobook") says which. An
+    // audiobook in several tracks the player doesn't have yet is given to it first, and
+    // plays once it has them all (see playWhenAdded()).
     Q_INVOKABLE bool open(int bookId, const QString &kind = QString());
     // Apps that can open this format, as the system's Open with menu lists them, e.g.
     // [{app: "koreader.app", name: "KOReader"}]. Read from the firmware's and
@@ -116,6 +120,12 @@ private:
     // failed or cancelled audiobook takes its tracks saved so far, and their folder, too.
     void finish(const QString &error);
     void setPercent(int percent);
+    // Starts the audiobook player on one file: --bookPlay <path>
+    bool play(const QString &path);
+    // Gives the player all of a book's tracks to add (as plain paths, one batch, so one
+    // book), then plays the first once its database lists it. See NOTES.md.
+    bool addThenPlay(const QStringList &tracks);
+    void playWhenAdded();
 
     Session *m_session;
     Database *m_database;
@@ -140,4 +150,8 @@ private:
     qint64 m_doneBytes = 0;  // of those saved
     // Bumped per download, so callbacks for a cancelled one are ignored
     int m_generation = 0;
+    // A book's first track to play once the player has added it, and since when
+    QTimer *m_playTimer = nullptr;
+    QString m_playPath;
+    QElapsedTimer m_playWaiting;
 };

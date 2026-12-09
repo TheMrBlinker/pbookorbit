@@ -102,6 +102,27 @@ public:
         QFile file(QString::fromUtf8(FLASHDIR "/") + path);
         return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
     }
+    // Adds these files to the audiobook player's database as one book, as the player does
+    // with the paths it's given. Needs the opened option, which makes the database.
+    Q_INVOKABLE void addToPlayer(const QStringList &paths)
+    {
+        QStringList sql{"INSERT INTO audiobooks DEFAULT VALUES"};
+        for (const QString &path : paths) {
+            const QFileInfo info(path);
+            const QString folder = info.path().replace("'", "''");
+            sql << QString("INSERT INTO folders(storageid, name) SELECT 1, '%1'"
+                           " WHERE NOT EXISTS (SELECT 1 FROM folders WHERE name = '%1')").arg(folder)
+                << QString("INSERT INTO files(book_id, filename, folder_id)"
+                           " SELECT (SELECT MAX(id) FROM audiobooks), '%1', (SELECT id FROM folders WHERE name = '%2')")
+                       .arg(info.fileName().replace("'", "''"), folder);
+        }
+        makeDatabase(QString::fromUtf8(CONFIGPATH "/audiobooks/audiobooks.db"), sql);
+    }
+    // Makes an empty folder, e.g. "Audio Books/Dune", as though left by deleting its files
+    Q_INVOKABLE void makeFolder(const QString &path) const
+    {
+        QDir().mkpath(QString::fromUtf8(FLASHDIR "/") + path);
+    }
     void setOffline(bool offline)
     {
         if (offline)
@@ -232,6 +253,7 @@ private:
             " folder_id INTEGER)",
             "CREATE TABLE book_state(id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER,"
             " last_read_ts INTEGER)",
+            "CREATE TABLE audiobooks(id INTEGER PRIMARY KEY AUTOINCREMENT)",
         };
 
         int id = 0;
