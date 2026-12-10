@@ -1,7 +1,6 @@
 import QtQuick
 import "units.js" as Units
 import "books.js" as Books
-import "format.js" as Format
 
 // One book in the list (see ListRow): cover, then title, authors, and a line with reading
 // status and series. Formats show at the right of the author line (all of them when an
@@ -27,7 +26,7 @@ ListRow {
 
     title: book.title
     subtitle: book.authors.join(", ")
-    details: isSeries ? [Format.count(book.bookCount || 0, "book")] : [book.statusText, book.seriesText]
+    details: isSeries ? [qsTr("%n book(s)", "", book.bookCount || 0)] : [book.statusText, book.seriesText]
     formats: book.formats || []
     sectionStart: book.sectionStart
     sectionLabel: book.sectionLabel

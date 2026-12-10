@@ -58,6 +58,10 @@ AppTestCase {
         compare(qsTranslate("GroupRow", "%n book(s)", "", 1), "1 Buch")
         compare(qsTranslate("GroupRow", "%n book(s)", "", 3), "3 Bücher")
         compare(qsTranslate("format", "dd/MM/yyyy"), "dd.MM.yyyy")
+        // An audiobook's folder of tracks, and a series' row in the library
+        compare(qsTranslate("Downloads", "Can't create a folder in %1").arg("Audio Books"),
+                "In Audio Books kann kein Ordner angelegt werden")
+        compare(qsTranslate("BookRow", "%n book(s)", "", 3), "3 Bücher")
     }
 
     // English has a translation for its plurals only
