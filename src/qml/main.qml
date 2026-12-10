@@ -523,7 +523,8 @@ Window {
                    : libraryQuery.downloadedOnly ? qsTr("Books you download show here, and can be read offline.")
                    : qsTr("Books in your BookOrbit library show here.")
         onRowsWanted: (first, last) => bookOrbit.library.load(first, last)
-        onBookClicked: (book) => root.openBook(book)
+        // A series' row opens its books
+        onBookClicked: (book) => book.isSeries ? root.openBooksOf("series", [book.name]) : root.openBook(book)
         onBookHeld: (row) => bookMenu.open(row)
     }
 
