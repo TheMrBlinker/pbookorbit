@@ -267,7 +267,7 @@ void Downloads::download(const QVariantMap &book, int fileId)
     m_ownFolder = false;
     emit changed();
     if (file.isEmpty()) {
-        finish("This book has no file to download");
+        finish(tr("This book has no file to download"));
         return;
     }
 
@@ -293,7 +293,7 @@ void Downloads::download(const QVariantMap &book, int fileId)
     m_folder = folderFor(format);
     const QString folderName = file.value("folder").toString();
     if (!QDir().mkpath(m_folder)) {
-        finish(QString("Can't create the %1 folder").arg(folderName));
+        finish(tr("Can't create the %1 folder").arg(folderName));
         return;
     }
     if (m_tracks.size() > 1) {
@@ -309,7 +309,7 @@ void Downloads::download(const QVariantMap &book, int fileId)
         for (int n = 2; taken(path); n++)
             path = QString("%1/%2 (%3)").arg(m_folder, m_title).arg(n);
         if (!QDir().mkpath(path)) {
-            finish(QString("Can't create a folder in %1").arg(folderName));
+            finish(tr("Can't create a folder in %1").arg(folderName));
             return;
         }
         m_folder = path;
@@ -332,7 +332,7 @@ void Downloads::startTrack(int generation)
         : m_title + "." + format;
     m_part.setFileName(QString("%1/.pbookorbit-%2.part").arg(m_folder).arg(fileId));
     if (!m_part.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        finish(QString("Can't write to the %1 folder: %2")
+        finish(tr("Can't write to the %1 folder: %2")
                    .arg(QFileInfo(folderFor(format)).fileName(), m_part.errorString()));
         return;
     }
@@ -357,7 +357,7 @@ void Downloads::startTrack(int generation)
                     return;   // an error message, not the book
                 const QByteArray data = reply->readAll();
                 if (m_part.write(data) != data.size()) {
-                    m_error = "Can't write the book: " + m_part.errorString();
+                    m_error = tr("Can't write the book: %1").arg(m_part.errorString());
                     reply->abort();
                 }
             });
@@ -379,7 +379,7 @@ void Downloads::startTrack(int generation)
                                      .arg(m_part.size()));
                 if (reply->error() != QNetworkReply::NoError) {
                     finish(!m_error.isEmpty() ? m_error
-                           : status ? QString("The server couldn't send the book (HTTP %1)").arg(status)
+                           : status ? tr("The server couldn't send the book (HTTP %1)").arg(status)
                                     : reply->errorString());
                     return;
                 }
@@ -394,7 +394,7 @@ void Downloads::startTrack(int generation)
                 for (int n = 2; QFileInfo::exists(path); n++)
                     path = QString("%1/%2 (%3).%4").arg(m_folder, info.completeBaseName()).arg(n).arg(info.suffix());
                 if (!m_part.rename(path)) {
-                    finish("Can't save the book: " + m_part.errorString());
+                    finish(tr("Can't save the book: %1").arg(m_part.errorString()));
                     return;
                 }
                 m_part.setFileName(QString());   // a track of the book now, not the part file
