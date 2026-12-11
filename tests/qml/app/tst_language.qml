@@ -62,6 +62,7 @@ AppTestCase {
         compare(qsTranslate("Downloads", "Can't create a folder in %1").arg("Audio Books"),
                 "In Audio Books kann kein Ordner angelegt werden")
         compare(qsTranslate("BookRow", "%n book(s)", "", 3), "3 Bücher")
+        compare(qsTranslate("BookInfoPage", "Other editions"), "Andere Ausgaben")
     }
 
     // English has a translation for its plurals only

@@ -96,7 +96,7 @@
 <context>
     <name>BookInfoPage</name>
     <message>
-        <location filename="../src/qml/BookInfoPage.qml" line="+122"/>
+        <location filename="../src/qml/BookInfoPage.qml" line="+142"/>
         <source>Internal memory/</source>
         <translation>Interner Speicher/</translation>
     </message>
@@ -181,7 +181,12 @@
         <translation>Sprache</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
+        <source>Other editions</source>
+        <translation>Andere Ausgaben</translation>
+    </message>
+    <message>
+        <location line="+21"/>
         <source>Publisher</source>
         <translation>Verlag</translation>
     </message>
@@ -964,7 +969,7 @@
         <translation>Wird gelesen</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+52"/>
         <source>Never</source>
         <translation>Nie</translation>
     </message>
