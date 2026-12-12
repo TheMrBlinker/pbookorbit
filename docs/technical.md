@@ -76,8 +76,8 @@ server no longer has. Collections don't wait.
 
 ### Filters
 
-`ListFilter` (`bookOrbit.filter`) holds the content type and Downloaded only. Every list
-shares it, and it's saved. Search has its own, `bookOrbit.searchFilter`, which isn't
+`ListFilter` (`bookOrbit.filter`) holds the content type, the language and Downloaded
+only. Every list shares it, and it's saved. Search has its own, `bookOrbit.searchFilter`, which isn't
 saved and copies the shared one at the start of each search.
 
 ### Requests
@@ -128,6 +128,20 @@ A `ListQuery` has `sorts`, each `{name, field, descending}`, and gives the chose
 `sortField` and the content type's `formats` for the request. Its `filter` holds the
 content type and Downloaded only: `bookOrbit.filter`, or search's own. Ebooks and
 Audiobooks are checkboxes, and the last one ticked can't be unticked.
+
+The language comes from `bookOrbit.languages`, fetched when a session starts or comes back
+online: the server's language values, most common first, made into one choice per
+language (`bookrecords::languageOptions()`). "de", "ger" and "German" are all Deutsch, a
+language being named in itself (`languageName()`). The menu offers every language and the
+six commonest, plus the chosen one, but only when there are two or more. The choice keeps
+its values, so the lists ask for `language includesAny [values]`, and its name, for the
+filter button and offline.
+
+Book lists add that rule to their query, and lists of downloaded books keep the books
+whose records have one of the values. Where an ebook and its audiobook are separate
+records, the audiobook's row is hidden for the ebook only if the ebook is in the language
+too. Series and authors note each book's languages when they look up their books
+(`bookLanguages`), so choosing a language looks up every row, as choosing a format does.
 
 A query with `hasLibraries` adds a Libraries section above them (radio buttons, plus All
 libraries with `allLibraries`) when the server has several libraries and can be reached.
@@ -818,6 +832,9 @@ On a 401 the client refreshes and retries the request once.
     way to section the Recently read sort.
 - `GET /books/:id` returns a single book in full, including each file's `filename` and
   `fileHash`.
+- `GET /metadata/languages` with no `q` returns every language value on a book the user
+  can see, `[{name}]`, most common first, at most 200 (since October 2026). Values are as
+  the books' metadata has them: "de", "ger", "German". List entries have `language` too.
 - `GET /books/:id/thumbnail` returns the cover.
 - `GET /books/files/:fileId/download` downloads a file.
 

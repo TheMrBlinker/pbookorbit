@@ -64,11 +64,12 @@ void PagedBookList::clear()
 }
 
 void PagedBookList::setSortAndFilter(const QString &sortField, bool descending, const QStringList &formats,
-                                     bool localOnly)
+                                     const QStringList &languages, bool localOnly)
 {
     m_sortField = sortField;
     m_sortDescending = descending;
     m_formats = formats;
+    m_languages = languages;
     m_onlyListed = localOnly;
 }
 
@@ -192,6 +193,8 @@ QJsonObject PagedBookList::bookQuery() const
     QJsonArray rules = m_rules;
     if (!m_formats.isEmpty())
         rules.append(rule("format", "includesAny", QJsonArray::fromStringList(m_formats)));
+    if (!m_languages.isEmpty())
+        rules.append(rule("language", "includesAny", QJsonArray::fromStringList(m_languages)));
     if (!rules.isEmpty())
         query.insert("filter", group("AND", rules));
     return query;
@@ -246,7 +249,14 @@ void PagedBookList::showListedBooks()
     }
     QList<QPair<QString, QVariantMap>> books;   // sort key, row
     for (const QString &key : std::as_const(keys)) {
-        QList<QVariantMap> records = byKey.value(key);
+        // Those in the chosen language
+        QList<QVariantMap> records;
+        for (const QVariantMap &record : byKey.value(key)) {
+            if (inLanguages(record, m_languages))
+                records.append(record);
+        }
+        if (records.isEmpty())
+            continue;
         // Shown if any downloaded file is in a chosen format
         bool wanted = m_formats.isEmpty();
         for (const QVariantMap &record : std::as_const(records)) {
@@ -535,14 +545,25 @@ void PagedBookList::lookUpCompanions(const QVariantList &books, const QVariantLi
                 }
                 if (companions.isEmpty())
                     continue;
+                // With a language chosen, only an ebook record in it can be listed too
+                QList<QVariantMap> pairs;
+                for (const QVariantMap &record : std::as_const(companions)) {
+                    if (inLanguages(record, m_languages))
+                        pairs.append(record);
+                }
                 QVariantMap row = merged.at(i).toMap();
-                addCompanions(row, companions, m_mergePairs);
+                addCompanions(row, companions, m_mergePairs && m_languages.isEmpty());
+                if (m_mergePairs && !m_languages.isEmpty()) {
+                    QVariantMap hiddenRow = rows.at(i).toMap();
+                    addCompanions(hiddenRow, pairs, true);
+                    row.insert("hidden", hiddenRow.value("hidden"));
+                }
                 merged[i] = row;
                 if (checksPairs()) {
                     QVariantMap hiddenRow = rows.at(i).toMap();
-                    addCompanions(hiddenRow, companions, true);
+                    addCompanions(hiddenRow, pairs, true);
                     if (hiddenRow.value("hidden").toBool())
-                        maybeHidden.append({i, companions});
+                        maybeHidden.append({i, pairs});
                 }
             }
             if (maybeHidden.isEmpty())

@@ -26,7 +26,7 @@ CollectionList::CollectionList(Session *session, Database *database, Details *de
     m_detailsKind = "collections";
     // The list has no covers, so the saved ones show until the books are looked up. Each
     // book's formats, for filtering.
-    m_detailFields = {"authors", "covers", "books"};
+    m_detailFields = {"authors", "covers", "books", "bookLanguages"};
 }
 
 void CollectionList::loadPage(int, int generation)
@@ -170,7 +170,7 @@ SeriesList::SeriesList(Session *session, Database *database, Details *details, G
     m_cacheName = "series";
     m_detailsKind = "series";
     // Each book's formats, for filtering
-    m_detailFields = {"books"};
+    m_detailFields = {"books", "bookLanguages"};
 }
 
 void SeriesList::loadPage(int page, int generation)
@@ -329,7 +329,7 @@ AuthorList::AuthorList(Session *session, Database *database, Details *details, G
     m_cacheName = "authors";
     m_detailsKind = "authors";
     // Each book's formats and series, for filtering and the author's page
-    m_detailFields = {"seriesCount", "books", "bookSeries"};
+    m_detailFields = {"seriesCount", "books", "bookLanguages", "bookSeries"};
 }
 
 QVariantMap AuthorList::row(int authorId) const

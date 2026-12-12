@@ -153,7 +153,7 @@ Window {
         hasLibraries: true
         libraryId: bookOrbit.session.libraryId
         onLibraryChosen: (id) => bookOrbit.session.chooseLibrary(id)
-        onApplied: bookOrbit.library.setQuery(sortField, descending(), formats, downloadedOnly)
+        onApplied: bookOrbit.library.setQuery(sortField, descending(), formats, languages, downloadedOnly)
     }
     // Collection sorts from BookOrbit's collections page, minus "Custom order": A-Z, and
     // most books first
@@ -180,7 +180,7 @@ Window {
         allLibraries: true
         libraryId: bookOrbit.series.libraryId
         onLibraryChosen: (id) => root.chooseGroupLibrary(bookOrbit.series, id)
-        onApplied: bookOrbit.series.setQuery(sortField, descending(), formats, downloadedOnly)
+        onApplied: bookOrbit.series.setQuery(sortField, descending(), formats, languages, downloadedOnly)
     }
     // Author sorts from BookOrbit's authors page: A-Z by name or surname, most books and
     // latest added first. Filtered by their books, like the library.
@@ -196,7 +196,7 @@ Window {
         allLibraries: true
         libraryId: bookOrbit.authors.libraryId
         onLibraryChosen: (id) => root.chooseGroupLibrary(bookOrbit.authors, id)
-        onApplied: bookOrbit.authors.setQuery(sortField, descending(), formats, downloadedOnly)
+        onApplied: bookOrbit.authors.setQuery(sortField, descending(), formats, languages, downloadedOnly)
     }
     // Search results: the library's sorts, and every library's books or one library's. Its
     // content type and Downloaded only are its own (see searching).
@@ -211,7 +211,7 @@ Window {
             libraryId = id
             applied()
         }
-        onApplied: bookOrbit.search.setQuery(sortField, descending(), formats, downloadedOnly, libraryId)
+        onApplied: bookOrbit.search.setQuery(sortField, descending(), formats, languages, downloadedOnly, libraryId)
     }
     Connections {
         target: bookOrbit.searchFilter
@@ -238,7 +238,7 @@ Window {
             bookOrbit.authorSeries.setLibrary(id)
             bookOrbit.authorSeries.show(authorSeriesPage.name)
         }
-        onApplied: bookOrbit.authorSeries.setQuery(sortField, descending(), formats, downloadedOnly)
+        onApplied: bookOrbit.authorSeries.setQuery(sortField, descending(), formats, languages, downloadedOnly)
     }
     function openAuthorSeries(name) {
         authorSeriesPage.name = name
@@ -304,7 +304,7 @@ Window {
     }
     function applyBooksOf(query) {
         bookOrbit.booksOf.show(booksOfField, booksOfValues, query.sortField, query.descending(), query.formats,
-                               query.downloadedOnly, booksOfLibraryId)
+                               query.languages, query.downloadedOnly, booksOfLibraryId)
     }
     function chooseBooksOfLibrary(query, id) {
         booksOfLibraryId = id
@@ -383,7 +383,7 @@ Window {
     function prepareLibrary() {
         libraryQuery.filterRevision = filterRevision
         bookOrbit.library.setQuery(libraryQuery.sortField, libraryQuery.descending(), libraryQuery.formats,
-                                   libraryQuery.downloadedOnly, false)
+                                   libraryQuery.languages, libraryQuery.downloadedOnly, false)
     }
     Connections {
         target: bookOrbit.filter
@@ -692,6 +692,27 @@ Window {
             // Always on offline
             enabled: bookOrbit.session.online
             onClicked: root.activeQuery.setDownloadedOnly(!root.activeQuery.downloadedOnly)
+        }
+        // The commonest languages, with a choice of one
+        MenuHeading {
+            objectName: "languages heading"
+            visible: root.activeQuery.languageOptions.length > 0
+            text: "Language"
+        }
+        Repeater {
+            model: root.activeQuery.languageOptions
+            OptionMenuItem {
+                required property var modelData
+                required property int index
+                objectName: "language " + modelData.name
+                text: modelData.name
+                checked: modelData.name === (root.activeQuery.languageName || "All languages")
+                showSeparator: index < root.activeQuery.languageOptions.length - 1
+                onClicked: {
+                    root.activeQuery.chooseLanguage(modelData.name, modelData.values)
+                    root.closeDropdowns()
+                }
+            }
         }
     }
     PopupMenu {

@@ -26,9 +26,9 @@ LibraryBooks::LibraryBooks(Session *session, Database *database, Details *detail
 }
 
 void LibraryBooks::setQuery(const QString &sortField, bool descending, const QStringList &formats,
-                            bool localOnly, bool reload)
+                            const QStringList &languages, bool localOnly, bool reload)
 {
-    setSortAndFilter(sortField, descending, formats, localOnly);
+    setSortAndFilter(sortField, descending, formats, languages, localOnly);
     if (reload)
         refresh();
 }
@@ -49,9 +49,9 @@ QVariantList SearchResults::localBooks() const
 }
 
 void SearchResults::setQuery(const QString &sortField, bool descending, const QStringList &formats,
-                             bool localOnly, int libraryId)
+                             const QStringList &languages, bool localOnly, int libraryId)
 {
-    setSortAndFilter(sortField, descending, formats, localOnly);
+    setSortAndFilter(sortField, descending, formats, languages, localOnly);
     m_libraryId = libraryId;
     find(m_text);
 }
@@ -146,7 +146,8 @@ void SearchResults::hideListedPairs(const QVariantList &merged, const QVariantLi
 }
 
 void BooksOf::show(const QString &field, const QStringList &values, const QString &sortField,
-                   bool descending, const QStringList &formats, bool localOnly, int libraryId)
+                   bool descending, const QStringList &formats, const QStringList &languages,
+                   bool localOnly, int libraryId)
 {
     if (field == "collection")
         libraryId = -1;
@@ -177,7 +178,7 @@ void BooksOf::show(const QString &field, const QStringList &values, const QStrin
         m_rules = QJsonArray{rule(field, "includesAny", QJsonArray::fromStringList(values))};
     }
 
-    setSortAndFilter(sortField, descending, formats, localOnly);
+    setSortAndFilter(sortField, descending, formats, languages, localOnly);
     refresh();
 }
 

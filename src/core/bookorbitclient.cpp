@@ -1,5 +1,10 @@
 #include "core/bookorbitclient.h"
 #include "core/database.h"
+#include "core/diagnostics.h"
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 BookOrbitClient::BookOrbitClient(Database *database, QObject *parent)
     : QObject(parent)
@@ -34,6 +39,8 @@ BookOrbitClient::BookOrbitClient(Database *database, QObject *parent)
             return;
         for (GroupList *groups : groupLists())
             groups->forgetLocalRows();
+        if (m_languages.isEmpty() && m_session.signedIn())
+            loadLanguages();
     });
 }
 
@@ -43,7 +50,26 @@ void BookOrbitClient::start()
     if (m_session.signedIn()) {
         m_library.reload();
         m_theme.load();
+        loadLanguages();
     }
+}
+
+void BookOrbitClient::loadLanguages()
+{
+    // A blank q lists every language on a book the user can see, most common first:
+    // [{name}]. Servers before October 2026 list none, and the menu then has no languages.
+    m_session.download("/metadata/languages",
+        [this](const QByteArray &data) {
+            QStringList values;
+            for (const QJsonValue &language : QJsonDocument::fromJson(data).array())
+                values.append(language.toObject().value("name").toString());
+            const QVariantList options = bookrecords::languageOptions(values);
+            if (options == m_languages)
+                return;
+            m_languages = options;
+            emit languagesChanged();
+        },
+        [](int, const QString &message) { diagnostics::log("languages: " + message); });
 }
 
 void BookOrbitClient::setLocalBooks(const QVariantList &books)
@@ -58,6 +84,10 @@ void BookOrbitClient::clearLists()
 {
     m_database->clearCaches();
     m_groupDetails.clear();
+    if (!m_languages.isEmpty()) {
+        m_languages.clear();
+        emit languagesChanged();
+    }
     for (GroupList *groups : groupLists())
         groups->clear();
     for (PagedBookList *list : bookLists())

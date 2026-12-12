@@ -14,10 +14,11 @@ public:
     //   sortField   addedAt, title, author or lastReadAt
     //   descending  Z to A, or newest first
     //   formats     only books in these formats; empty for all
+    //   languages   only books with one of these language values; empty for all
     //   localOnly   list the local books instead of asking the server, so it works offline
     //   reload      reload it now; otherwise the next reload() uses them
     Q_INVOKABLE void setQuery(const QString &sortField, bool descending, const QStringList &formats,
-                              bool localOnly = false, bool reload = true);
+                              const QStringList &languages, bool localOnly = false, bool reload = true);
     // Reloads it from page one
     void reload() { refresh(); }
 
@@ -40,7 +41,7 @@ public:
     Q_INVOKABLE void find(const QString &text);
     // Sets the sort, filter and library (-1 for every library), and searches again
     Q_INVOKABLE void setQuery(const QString &sortField, bool descending, const QStringList &formats,
-                              bool localOnly, int libraryId);
+                              const QStringList &languages, bool localOnly, int libraryId);
     // Kept for the next search offline, leaving the results as they are
     void setLocalBooks(const QVariantList &books) override { m_localBooks = books; }
 
@@ -76,8 +77,8 @@ public:
     // "seriesIndex" (series order, with a section per number) and, for collections,
     // "collectionOrder" (order added). Existing rows stay until the new ones arrive.
     Q_INVOKABLE void show(const QString &field, const QStringList &values, const QString &sortField,
-                          bool descending, const QStringList &formats = {}, bool localOnly = false,
-                          int libraryId = -1);
+                          bool descending, const QStringList &formats = {},
+                          const QStringList &languages = {}, bool localOnly = false, int libraryId = -1);
 
 protected:
     void setPaths() override;

@@ -69,7 +69,7 @@ protected:
 
     // Sets the sort and filter (see LibraryBooks::setQuery)
     void setSortAndFilter(const QString &sortField, bool descending, const QStringList &formats,
-                          bool localOnly);
+                          const QStringList &languages, bool localOnly);
     // Reloads from page one, or lists the local books
     void refresh();
     // Starts a new query generation, so replies to the old one are ignored
@@ -128,6 +128,8 @@ protected:
     QString m_sortField = "title";
     bool m_sortDescending = false;
     QStringList m_formats;
+    // The language's values, none for every language
+    QStringList m_languages;
     bool m_onlyListed = false;
     QVariantList m_onlyBooks;
     QVariantList m_localBooks;

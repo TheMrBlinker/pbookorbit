@@ -1,0 +1,170 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "libraryId": 1,
+      "title": "Dune",
+      "authors": [
+        "Frank Herbert"
+      ],
+      "seriesName": "Dune",
+      "seriesIndex": 1,
+      "hasCover": true,
+      "readingProgress": null,
+      "readStatus": null,
+      "addedAt": "2026-01-03T10:00:00.000Z",
+      "files": [
+        {
+          "id": 11,
+          "format": "epub",
+          "role": "primary",
+          "sizeBytes": 1950000
+        }
+      ],
+      "coverVersion": "v1",
+      "language": "en"
+    },
+    {
+      "id": 6,
+      "libraryId": 1,
+      "title": "Dune Messiah",
+      "authors": [
+        "Frank Herbert"
+      ],
+      "seriesName": "Dune",
+      "seriesIndex": 2,
+      "hasCover": false,
+      "readingProgress": null,
+      "readStatus": null,
+      "addedAt": "2026-01-03T10:00:00.000Z",
+      "files": [
+        {
+          "id": 61,
+          "format": "epub",
+          "role": "primary",
+          "sizeBytes": 1950000
+        }
+      ],
+      "language": "en"
+    },
+    {
+      "id": 8,
+      "libraryId": 1,
+      "title": "Children of Dune",
+      "authors": [
+        "Frank Herbert"
+      ],
+      "seriesName": "Dune",
+      "seriesIndex": 3,
+      "hasCover": false,
+      "readingProgress": null,
+      "readStatus": null,
+      "addedAt": "2026-01-03T10:00:00.000Z",
+      "files": [
+        {
+          "id": 81,
+          "format": "epub",
+          "role": "primary",
+          "sizeBytes": 1950000
+        }
+      ],
+      "language": "en"
+    },
+    {
+      "id": 9,
+      "libraryId": 1,
+      "title": "Children of Dune",
+      "authors": [
+        "Frank Herbert"
+      ],
+      "seriesName": "Dune",
+      "seriesIndex": 3,
+      "hasCover": false,
+      "readingProgress": null,
+      "readStatus": null,
+      "addedAt": "2026-01-03T10:00:00.000Z",
+      "files": [
+        {
+          "id": 91,
+          "format": "m4b",
+          "role": "primary",
+          "sizeBytes": 1950000
+        }
+      ],
+      "language": "de"
+    },
+    {
+      "id": 2,
+      "libraryId": 1,
+      "title": "Hyperion",
+      "authors": [
+        "Dan Simmons"
+      ],
+      "seriesName": "Hyperion Cantos",
+      "seriesIndex": 1,
+      "hasCover": false,
+      "readingProgress": null,
+      "readStatus": null,
+      "addedAt": "2026-01-03T10:00:00.000Z",
+      "files": [
+        {
+          "id": 21,
+          "format": "epub",
+          "role": "primary",
+          "sizeBytes": 1950000
+        }
+      ],
+      "language": "en"
+    },
+    {
+      "id": 10,
+      "libraryId": 1,
+      "title": "Leviathan Wakes",
+      "authors": [
+        "James S. A. Corey"
+      ],
+      "seriesName": "The Expanse",
+      "seriesIndex": 1,
+      "hasCover": true,
+      "readingProgress": null,
+      "readStatus": null,
+      "addedAt": "2026-01-03T10:00:00.000Z",
+      "files": [
+        {
+          "id": 101,
+          "format": "m4b",
+          "role": "primary",
+          "sizeBytes": 1950000
+        }
+      ],
+      "coverVersion": "v10",
+      "language": "ger"
+    },
+    {
+      "id": 11,
+      "libraryId": 1,
+      "title": "Caliban's War",
+      "authors": [
+        "James S. A. Corey"
+      ],
+      "seriesName": "The Expanse",
+      "seriesIndex": 2,
+      "hasCover": false,
+      "readingProgress": null,
+      "readStatus": null,
+      "addedAt": "2026-01-03T10:00:00.000Z",
+      "files": [
+        {
+          "id": 111,
+          "format": "epub",
+          "role": "primary",
+          "sizeBytes": 1950000
+        }
+      ],
+      "language": "en"
+    }
+  ],
+  "total": 7,
+  "page": 0,
+  "size": 200
+}

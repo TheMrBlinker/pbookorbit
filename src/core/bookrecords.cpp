@@ -2,6 +2,8 @@
 #include "core/formats.h"
 
 #include <QDateTime>
+#include <QHash>
+#include <QLocale>
 #include <QRegularExpression>
 #include <algorithm>
 
@@ -261,6 +263,67 @@ bool isFinished(const QVariantMap &book)
 {
     const QString status = book.value("readStatus").toMap().value("status").toString();
     return status == "read" || status == "skimmed" || book.value("readingProgress").toDouble() >= 100;
+}
+
+QString languageOf(const QVariantMap &book)
+{
+    return book.value("language").toString().trimmed();
+}
+
+bool inLanguages(const QVariantMap &book, const QStringList &languages)
+{
+    if (languages.isEmpty())
+        return true;
+    const QString language = languageOf(book);
+    return !language.isEmpty() && languages.contains(language, Qt::CaseInsensitive);
+}
+
+QString languageName(const QString &value)
+{
+    const QString text = value.trimmed();
+    // "de", "ger", "deu", or with a region, "de-DE" or "pt_BR"
+    static const QRegularExpression code(R"(^([A-Za-z]{2,3})(?:[-_][A-Za-z0-9]+)*$)");
+    QLocale::Language language = QLocale::AnyLanguage;
+    const QRegularExpressionMatch match = code.match(text);
+    if (match.hasMatch())
+        language = QLocale::codeToLanguage(match.captured(1).toLower(), QLocale::AnyLanguageCode);
+    // An English name, "German"
+    if (language == QLocale::AnyLanguage) {
+        for (int i = QLocale::AnyLanguage + 1; i <= QLocale::LastLanguage; ++i) {
+            const auto candidate = QLocale::Language(i);
+            if (QLocale::languageToString(candidate).compare(text, Qt::CaseInsensitive) == 0) {
+                language = candidate;
+                break;
+            }
+        }
+    }
+    if (language == QLocale::AnyLanguage || language == QLocale::C)
+        return text;
+    // Qt calls its default English "American English"
+    QString name = language == QLocale::English ? QStringLiteral("English")
+                                                 : QLocale(language).nativeLanguageName();
+    if (name.isEmpty())
+        name = QLocale::languageToString(language);
+    return name.left(1).toUpper() + name.mid(1);
+}
+
+QVariantList languageOptions(const QStringList &values)
+{
+    QStringList names;
+    QHash<QString, QStringList> valuesOf;
+    for (const QString &value : values) {
+        const QString trimmed = value.trimmed();
+        if (trimmed.isEmpty())
+            continue;
+        const QString name = languageName(trimmed);
+        if (!valuesOf.contains(name))
+            names.append(name);
+        addNew(valuesOf[name], {trimmed});
+    }
+    QVariantList options;
+    for (const QString &name : std::as_const(names))
+        options.append(QVariantMap{{"name", name}, {"values", valuesOf.value(name)}});
+    return options;
 }
 
 QStringList seriesNames(const QVariantMap &book)
