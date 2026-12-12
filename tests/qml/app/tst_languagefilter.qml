@@ -1,7 +1,7 @@
 import QtQuick
 import "../helpers"
 
-// The filter menu's languages. The server's books are in English, German (stored as "de"
+// The filter menu's language, chosen in a window of its own. The server's books are in English, German (stored as "de"
 // and as "ger") and French, most of them English. A language is one choice however the
 // server stores it, named in itself, and filters every list as the content type does:
 // the server's lists by a language rule, the downloaded books by their own language, and
@@ -29,8 +29,16 @@ AppTestCase {
         return find("filterMenu")
     }
 
+    // Opens the language window from the filter menu
+    function openLanguages() {
+        tap("languageItem", openFilter())
+        const dialog = find("languageDialog")
+        tryVerify(() => dialog.visible, 5000, "the language window opens")
+        return dialog
+    }
+
     function chooseLanguage(name) {
-        tap("language " + name, openFilter())
+        tap("language " + name, openLanguages())
     }
 
     // The language rule of the latest query for the library's books, or null. Lookups of
@@ -43,26 +51,70 @@ AppTestCase {
         return rules.find(rule => rule.field === "language") || null
     }
 
-    function shownLanguages(menu) {
-        const names = []
-        for (const name of ["All languages", "English", "Deutsch", "Français"]) {
-            const item = find("language " + name, menu)
-            if (item && item.visible)
-                names.push(item.y + ":" + name)
-        }
-        return names.sort((a, b) => parseFloat(a) - parseFloat(b)).map(entry => entry.split(":")[1]).join(", ")
+    function optionNames(dialog) {
+        return dialog.options.map(option => option.name).join(", ")
     }
 
-    function test_theMenuListsTheServersLanguages() {
+    function test_theWindowListsTheServersLanguages() {
         openMixedLibrary()
         tryVerify(() => bookOrbit.languages.length === 3, 5000, "the languages are fetched")
 
         const menu = openFilter()
+        compare(find("languageItem", menu).value, "All", "the menu says what's chosen")
+        tap("languageItem", menu)
 
-        verify(find("languages heading", menu).visible, "a Language heading")
-        compare(shownLanguages(menu), "All languages, English, Deutsch, Français",
+        const dialog = find("languageDialog")
+        verify(dialog.visible, "the language window opens")
+        verify(!menu.visible, "in place of the menu")
+        compare(optionNames(dialog), "All languages, English, Deutsch, Français",
                 "every language, then the commonest first, German once")
-        verify(find("language All languages", menu).checked, "every language to start with")
+        verify(find("language All languages", dialog).checked, "every language to start with")
+        verify(!dialog.pageButtons.visible, "all in view")
+    }
+
+    function test_cancelOrATapOutsideLeavesTheLanguage() {
+        openMixedLibrary()
+        tryVerify(() => bookOrbit.languages.length === 3, 5000, "the languages are fetched")
+
+        const dialog = openLanguages()
+        tap("cancelLanguage", dialog)
+        verify(!dialog.visible, "Cancel closes it")
+
+        openLanguages()
+        mouseClick(dialog, 5, 5)
+        verify(!dialog.visible, "so does a tap outside")
+        compare(find("filterButton", find("bookList")).text, "All titles")
+    }
+
+    // More than fit the screen: the window stays within it and scrolls, the page keys page
+    // it, and it opens with the chosen language in view
+    function test_manyLanguagesScroll() {
+        const codes = ["en", "de", "fr", "es", "it", "nl", "sv", "da", "fi", "pl", "cs", "hu", "tr", "ro", "el",
+                       "ru", "uk", "ja", "ko", "zh", "ar", "he", "hr", "sk", "bg"]
+        openMixedLibrary()
+        fakeServer.respondJson("GET", languages, 200, codes.map(code => ({name: code})))
+        bookOrbit.loadLanguages()
+        tryVerify(() => bookOrbit.languages.length === codes.length, 5000, "the languages are fetched")
+        compare(bookOrbit.languages[3].name, "Español", "without a country")
+
+        const dialog = openLanguages()
+        const list = find("languageList", dialog)
+        const panel = find("languagePanel", dialog)
+        verify(panel.y > 0 && panel.y + panel.height < dialog.height, "within the screen")
+        verify(dialog.pageButtons.visible, "with page buttons")
+        compare(list.contentY, 0)
+
+        keyClick(Qt.Key_PageDown)
+        verify(list.contentY > 0, "the page keys page it")
+        for (let i = 0; i < 10; i++)
+            keyClick(Qt.Key_PageDown)
+        const last = bookOrbit.languages[codes.length - 1].name
+        tap("language " + last, dialog)
+        tryCompare(find("filterButton", find("bookList")), "text", last)
+
+        openLanguages()
+        verify(list.contentY > 0, "opens at the chosen language")
+        verify(find("language " + last, dialog).checked)
     }
 
     function test_choosingALanguageAsksTheServerForIt() {
@@ -76,8 +128,11 @@ AppTestCase {
         compare(rule.operator, "includesAny")
         compare(Array.from(rule.value), ["de", "ger"], "however the server stores German")
         compare(find("filterButton", find("bookList")).text, "Deutsch")
-        verify(!find("filterMenu").visible, "the menu closes")
-        verify(find("language Deutsch", openFilter()).checked, "Deutsch is ticked")
+        verify(!find("languageDialog").visible, "the window closes")
+        const menu = openFilter()
+        compare(find("languageItem", menu).value, "Deutsch", "the menu names it")
+        tap("languageItem", menu)
+        verify(find("language Deutsch", find("languageDialog")).checked, "Deutsch is ticked")
     }
 
     function test_withAContentTypeTheButtonNamesBoth() {
@@ -145,7 +200,8 @@ AppTestCase {
                   groupRows("seriesPage"))
 
         tap("filterButton", find("seriesPage"))
-        tap("language Deutsch", find("filterMenu"))
+        tap("languageItem", find("filterMenu"))
+        tap("language Deutsch", find("languageDialog"))
 
         tryVerify(() => groupRows("seriesPage") === "Dune (1), The Expanse (1)", 5000, groupRows("seriesPage"))
     }
@@ -159,6 +215,6 @@ AppTestCase {
 
         const menu = openFilter()
 
-        verify(!find("languages heading", menu).visible, "no Language heading")
+        verify(!find("languageItem", menu).visible, "no Language row")
     }
 }

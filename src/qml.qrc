@@ -22,6 +22,8 @@
         <file>qml/MenuHeading.qml</file>
         <file>qml/OptionMenuItem.qml</file>
         <file>qml/SwitchMenuItem.qml</file>
+        <file>qml/ValueMenuItem.qml</file>
+        <file>qml/LanguageDialog.qml</file>
         <file>qml/TabFooter.qml</file>
         <file>qml/BookRow.qml</file>
         <file>qml/CoverPlaceholder.qml</file>

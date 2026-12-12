@@ -63,10 +63,12 @@ AppTestCase {
                 "In Audio Books kann kein Ordner angelegt werden")
         compare(qsTranslate("BookRow", "%n book(s)", "", 3), "3 Bücher")
         compare(qsTranslate("BookInfoPage", "Other editions"), "Andere Ausgaben")
-        // The filter menu's languages, in both places they're named
-        compare(qsTranslate("ListQuery", "All languages"), "Alle Sprachen")
-        compare(qsTranslate("main", "All languages"), "Alle Sprachen")
+        // The filter menu's language, and the window it's chosen in
         compare(qsTranslate("main", "Language"), "Sprache")
+        compare(qsTranslate("main", "All", "languages"), "Alle")
+        compare(qsTranslate("ListQuery", "All languages"), "Alle Sprachen")
+        compare(qsTranslate("LanguageDialog", "Language"), "Sprache")
+        compare(qsTranslate("LanguageDialog", "Cancel"), "Abbrechen")
     }
 
     // English has a translation for its plurals only

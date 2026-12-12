@@ -20,8 +20,8 @@ one of the device's built-in apps rather than a port of something else.
 - If your server has several libraries, each view's filter menu chooses which one it
   shows. The library shows one at a time; the other views can show every library too.
   The library, Series and Authors keep their choice for next time.
-- The filter menu can also show only books in one language, offering the commonest
-  languages on your server, each named in itself ("Deutsch", "English").
+- The filter menu can also show only books in one language, chosen from those on your
+  server, each named in itself ("Deutsch", "English").
 - Ebooks, audiobooks, the language and downloaded only are the same in every view, and
   kept for next time. A search starts with them, and changing them there changes only that
   search.

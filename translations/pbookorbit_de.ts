@@ -547,6 +547,19 @@
     </message>
 </context>
 <context>
+    <name>LanguageDialog</name>
+    <message>
+        <location filename="../src/qml/LanguageDialog.qml" line="+57"/>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
     <name>ListPage</name>
     <message>
         <location filename="../src/qml/ListPage.qml" line="+51"/>
@@ -582,7 +595,7 @@
 <context>
     <name>ListQuery</name>
     <message>
-        <location filename="../src/qml/ListQuery.qml" line="+42"/>
+        <location filename="../src/qml/ListQuery.qml" line="+41"/>
         <source>All languages</source>
         <translation>Alle Sprachen</translation>
     </message>
@@ -1008,7 +1021,7 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/qml/main.qml" line="+146"/>
+        <location filename="../src/qml/main.qml" line="+147"/>
         <source>Date added</source>
         <translation>Hinzugefügt am</translation>
     </message>
@@ -1086,7 +1099,7 @@
         <translation>Reihenfolge in der Serie</translation>
     </message>
     <message>
-        <location line="+186"/>
+        <location line="+189"/>
         <source>No books</source>
         <translation>Keine Bücher</translation>
     </message>
@@ -1196,12 +1209,13 @@
         <translation>Sprache</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>All languages</source>
-        <translation>Alle Sprachen</translation>
+        <location line="+1"/>
+        <source>All</source>
+        <comment>languages</comment>
+        <translation>Alle</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+17"/>
         <source>Sort by</source>
         <translation>Sortieren nach</translation>
     </message>
@@ -1227,12 +1241,12 @@
     </message>
     <message>
         <location line="+125"/>
-        <location line="+50"/>
+        <location line="+56"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location line="-49"/>
+        <location line="-55"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -1282,7 +1296,7 @@
         <translation>Möchtest du %1 wirklich von deinem Gerät löschen?</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+36"/>
         <source>Diagnostics logging is on</source>
         <translation>Diagnoseprotokoll ist an</translation>
     </message>
