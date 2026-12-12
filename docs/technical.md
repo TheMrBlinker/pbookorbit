@@ -132,8 +132,10 @@ Audiobooks are checkboxes, and the last one ticked can't be unticked.
 The language comes from `bookOrbit.languages`, fetched when a session starts or comes back
 online: the server's language values, most common first, made into one choice per
 language (`bookrecords::languageOptions()`). "de", "ger" and "German" are all Deutsch, a
-language being named in itself (`languageName()`). The menu offers every language and the
-six commonest, plus the chosen one, but only when there are two or more. The choice keeps
+language being named in itself (`languageName()`). The menu's Language
+row (`ValueMenuItem`) says which is chosen and opens `LanguageDialog`, which lists every
+language, however many, scrolling if they don't fit. The row shows only when there are two
+or more, or one is chosen. The choice keeps
 its values, so the lists ask for `language includesAny [values]`, and its name, for the
 filter button and offline.
 

@@ -41,6 +41,7 @@ Window {
 
     function closePages() {
         bookMenu.close()
+        languageDialog.close()
         showingInfo = false
         showingBooksOf = false
         booksOfBack = []
@@ -423,11 +424,12 @@ Window {
 
     // The page-turn keys (sent as Page Up/Page Down) page the front list or info page, like
     // its page buttons. Not on the sign-in page, and not while a menu or dialog is open,
-    // since a tap would only close it.
+    // since a tap would only close it, except the language window, whose list they page.
     readonly property PageButtons frontPageButtons: frontPage?.pageButtons ?? null
     readonly property bool overlayOpen: dropdownOpen || menu.visible || bookMenu.visible
                                         || deleteDialog.visible || downloadDialog.visible
                                         || findBooksDialog.visible || bookInfoPage.menuOpen
+                                        || languageDialog.visible
     // Opened while a list settles after scrolling: end A2 now, so the full-quality redraw
     // comes with the menu or dialog rather than a moment later, while it's being read
     onOverlayOpenChanged: {
@@ -436,7 +438,9 @@ Window {
     }
 
     function pageFront(direction) {
-        if (frontPageButtons && frontPageButtons.visible && !overlayOpen)
+        if (languageDialog.visible && languageDialog.pageButtons.visible)
+            languageDialog.pageButtons.page(direction)
+        else if (frontPageButtons && frontPageButtons.visible && !overlayOpen)
             frontPageButtons.page(direction)
     }
 
@@ -693,25 +697,15 @@ Window {
             enabled: bookOrbit.session.online
             onClicked: root.activeQuery.setDownloadedOnly(!root.activeQuery.downloadedOnly)
         }
-        // The commonest languages, with a choice of one
-        MenuHeading {
-            objectName: "languages heading"
+        // Its languages can be many, so they're chosen in a window of their own
+        ValueMenuItem {
+            objectName: "languageItem"
             visible: root.activeQuery.languageOptions.length > 0
             text: "Language"
-        }
-        Repeater {
-            model: root.activeQuery.languageOptions
-            OptionMenuItem {
-                required property var modelData
-                required property int index
-                objectName: "language " + modelData.name
-                text: modelData.name
-                checked: modelData.name === (root.activeQuery.languageName || "All languages")
-                showSeparator: index < root.activeQuery.languageOptions.length - 1
-                onClicked: {
-                    root.activeQuery.chooseLanguage(modelData.name, modelData.values)
-                    root.closeDropdowns()
-                }
+            value: root.activeQuery.languageName || "All"
+            onClicked: {
+                root.closeDropdowns()
+                languageDialog.open()
             }
         }
     }
@@ -943,6 +937,12 @@ Window {
     }
 
     // Above everything, including the search page
+    LanguageDialog {
+        id: languageDialog
+        objectName: "languageDialog"
+        anchors.fill: parent
+        query: root.activeQuery
+    }
     DownloadDialog {
         id: downloadDialog
         objectName: "downloadDialog"

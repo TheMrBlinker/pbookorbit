@@ -27,14 +27,13 @@ QtObject {
     // The language's values, none for every language, and its name
     readonly property var languages: hasContentType ? filter.languages : []
     readonly property string languageName: hasContentType ? filter.languageName : ""
-    // The language menu: every language, then the commonest maxLanguages of the server's,
-    // and the chosen one if it isn't among them, as [{name, values}]. None unless there's a
+    // The languages to choose from: every language, then the server's, commonest first, and
+    // the chosen one if it isn't among them, as [{name, values}]. None unless there's a
     // choice, or one is chosen.
-    readonly property int maxLanguages: 6
     readonly property var languageOptions: {
         if (!hasContentType)
             return []
-        const options = bookOrbit.languages.slice(0, maxLanguages)
+        const options = Array.from(bookOrbit.languages)
         if (languageName !== "" && !options.some(option => option.name === languageName))
             options.push({ name: languageName, values: languages })
         if (options.length < 2 && languageName === "")

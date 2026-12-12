@@ -299,9 +299,10 @@ QString languageName(const QString &value)
     }
     if (language == QLocale::AnyLanguage || language == QLocale::C)
         return text;
-    // Qt calls its default English "American English"
+    // Qt names these after their default country too: "American English", "español de España"
     QString name = language == QLocale::English ? QStringLiteral("English")
-                                                 : QLocale(language).nativeLanguageName();
+                   : language == QLocale::Spanish ? QStringLiteral("Español")
+                   : QLocale(language).nativeLanguageName();
     if (name.isEmpty())
         name = QLocale::languageToString(language);
     return name.left(1).toUpper() + name.mid(1);
