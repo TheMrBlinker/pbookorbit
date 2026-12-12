@@ -75,7 +75,7 @@ class Updater : public QObject
 
 public:
     static inline const QString GITHUB_RELEASES =
-        QStringLiteral("https://api.github.com/repos/cooperaj/pbookorbit/releases");
+        QStringLiteral("https://api.github.com/repos/TheMrBlinker/pbookorbit/releases");
 
     // For this build: GITHUB_RELEASES, its version, the SDK it was built with (PB_APP_VERSION
     // and PB_SDK), and the launcher that started it. Tests give their own.

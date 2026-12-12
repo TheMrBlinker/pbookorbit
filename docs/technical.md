@@ -471,7 +471,7 @@ applications screen. The code is in `src/ui/launchertile.cpp`. NOTES.md covers t
 ### Updates
 
 "Check for updates" in the header menu, signed in or out, asks GitHub for the app's
-releases (`api.github.com/repos/cooperaj/pbookorbit/releases`, one request, connecting
+releases (`api.github.com/repos/TheMrBlinker/pbookorbit/releases`, one request, connecting
 Wi-Fi first) and says whether there's a newer one. Changelog opens the release's GitHub
 page in the browser.
 
