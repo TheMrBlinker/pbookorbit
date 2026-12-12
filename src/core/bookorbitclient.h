@@ -34,6 +34,9 @@ class BookOrbitClient : public QObject
     Q_PROPERTY(SeriesList *series READ series CONSTANT)
     Q_PROPERTY(AuthorList *authors READ authors CONSTANT)
     Q_PROPERTY(AuthorSeriesList *authorSeries READ authorSeries CONSTANT)
+    // The filter menu's languages, [{name, values}] (see bookrecords::languageOptions), most
+    // common first. Empty until fetched, and offline.
+    Q_PROPERTY(QVariantList languages READ languages NOTIFY languagesChanged)
 
 public:
     explicit BookOrbitClient(Database *database, QObject *parent = nullptr);
@@ -51,9 +54,12 @@ public:
     SeriesList *series() { return &m_series; }
     AuthorList *authors() { return &m_authors; }
     AuthorSeriesList *authorSeries() { return &m_authorSeries; }
+    QVariantList languages() const { return m_languages; }
 
     // Loads the book list if a session was saved
     Q_INVOKABLE void start();
+    // Fetches the languages of the books the user can see, quietly
+    Q_INVOKABLE void loadLanguages();
     // The books on the device, as Downloads.downloadedBooks() lists them, for the lists set
     // to local books only. Offline, the series, authors, collections and search are built
     // from these. Updates the lists showing them.
@@ -71,6 +77,9 @@ public:
     {
         return bookrecords::row(bookrecords::entryFromDetails(details), QString());
     }
+
+signals:
+    void languagesChanged();
 
 private:
     QList<PagedBookList *> bookLists() { return {&m_library, &m_search, &m_booksOf}; }
@@ -93,4 +102,5 @@ private:
     SeriesList m_series;
     AuthorList m_authors;
     AuthorSeriesList m_authorSeries;
+    QVariantList m_languages;
 };

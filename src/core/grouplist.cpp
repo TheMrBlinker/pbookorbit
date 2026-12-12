@@ -107,9 +107,10 @@ void GroupList::lookUpRows(int first, int last)
 }
 
 void GroupList::setQuery(const QString &sortField, bool descending, const QStringList &formats,
-                         bool localOnly)
+                         const QStringList &languages, bool localOnly)
 {
     m_formats = formats;
+    m_languages = languages;
     m_localOnly = localOnly;
     setSort(sortField, descending);
     lookUpWantedRows();
@@ -252,7 +253,7 @@ void GroupList::restoreCache()
 
 QList<QVariantMap> GroupList::filtered(const QList<QVariantMap> &rows) const
 {
-    if (m_formats.isEmpty() && !m_localOnly)
+    if (m_formats.isEmpty() && m_languages.isEmpty() && !m_localOnly)
         return rows;
 
     // With localOnly, the local books in the list's library (all of them offline, where
@@ -266,7 +267,7 @@ QList<QVariantMap> GroupList::filtered(const QList<QVariantMap> &rows) const
             bool wanted = m_formats.isEmpty();
             for (const QString &format : book.value("downloadedFormats").toStringList())
                 wanted = wanted || m_formats.contains(format);
-            if (!wanted)
+            if (!wanted || !inLanguages(book, m_languages))
                 continue;
             const QString key = companionKey(book);
             for (const QString &group : groupsOf(book)) {
@@ -291,11 +292,19 @@ QList<QVariantMap> GroupList::filtered(const QList<QVariantMap> &rows) const
         } else {
             const QVariantMap books = row.value("books").toMap();
             const QVariantMap bookSeries = row.value("bookSeries").toMap();
+            // Rows looked up before languages were noted wait to be looked up again
+            const QVariantMap bookLanguages = row.value("bookLanguages").toMap();
             for (auto it = books.constBegin(); it != books.constEnd(); ++it) {
                 const QStringList formats = it.value().toStringList();
-                bool wanted = false;
+                bool wanted = m_formats.isEmpty();
                 for (const QString &format : formats)
                     wanted = wanted || m_formats.contains(format);
+                if (!m_languages.isEmpty()) {
+                    bool inLanguage = false;
+                    for (const QString &language : bookLanguages.value(it.key()).toStringList())
+                        inLanguage = inLanguage || m_languages.contains(language, Qt::CaseInsensitive);
+                    wanted = wanted && inLanguage;
+                }
                 if (wanted) {
                     wantedBooks.insert(it.key(), formats);
                     wantedSeries.insert(it.key(), bookSeries.value(it.key()).toStringList());
@@ -558,6 +567,9 @@ GroupList::FoundBooks GroupList::FoundBooks::in(const QVariantMap &row)
     const QVariantMap books = row.value("books").toMap();
     for (auto it = books.constBegin(); it != books.constEnd(); ++it)
         found.formatsOf.insert(it.key(), it.value().toStringList());
+    const QVariantMap bookLanguages = row.value("bookLanguages").toMap();
+    for (auto it = bookLanguages.constBegin(); it != bookLanguages.constEnd(); ++it)
+        found.languagesOf.insert(it.key(), it.value().toStringList());
     const QVariantMap bookSeries = row.value("bookSeries").toMap();
     for (auto it = bookSeries.constBegin(); it != bookSeries.constEnd(); ++it)
         found.seriesOf.insert(it.key(), it.value().toStringList());
@@ -570,6 +582,9 @@ void GroupList::FoundBooks::add(const QVariantMap &book, bool withSeries)
     const QString key = companionKey(book);
     addNew(formatsOf[key], ownFormats(book));
     addNew(formats, ownFormats(book));
+    QStringList &languages = languagesOf[key];
+    if (!languageOf(book).isEmpty())
+        addNew(languages, {languageOf(book)});
     if (withSeries)
         addNew(seriesOf[key], seriesNames(book));
 }
@@ -580,6 +595,10 @@ void GroupList::FoundBooks::putIn(QVariantMap &row, bool withSeries, bool comple
     for (auto it = formatsOf.constBegin(); it != formatsOf.constEnd(); ++it)
         books.insert(it.key(), it.value());
     row.insert("books", books);
+    QVariantMap bookLanguages;
+    for (auto it = languagesOf.constBegin(); it != languagesOf.constEnd(); ++it)
+        bookLanguages.insert(it.key(), it.value());
+    row.insert("bookLanguages", bookLanguages);
     QStringList sorted = formats;
     sortFormats(sorted);
     row.insert("formats", sorted);

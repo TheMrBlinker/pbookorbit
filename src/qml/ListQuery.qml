@@ -1,11 +1,11 @@
 import QtQuick
 
-// One view's sort and library, as chosen in its sub-toolbar menus, and the content type and
-// Downloaded only, which are every view's (bookOrbit.filter) but search's. Emits applied()
+// One view's sort and library, as chosen in its sub-toolbar menus, and the content type,
+// language and Downloaded only, which are every view's (bookOrbit.filter) but search's. Emits applied()
 // after a change of sort, once the sort and its direction have both settled; main.qml
 // emits it for filter changes. Its list page goes back to the top then.
 QtObject {
-    // Where the content type and Downloaded only are kept: a ListFilter
+    // Where the content type, language and Downloaded only are kept: a ListFilter
     property QtObject filter: bookOrbit.filter
 
     // The sorts, as [{name, field, descending}]: the menu's name, the BookOrbit sort field,
@@ -24,6 +24,23 @@ QtObject {
     readonly property bool allContent: ebooks && audiobooks
     // The formats shown, none for all
     readonly property var formats: allContent ? [] : downloads.formatsOf(ebooks ? "ebook" : "audiobook")
+    // The language's values, none for every language, and its name
+    readonly property var languages: hasContentType ? filter.languages : []
+    readonly property string languageName: hasContentType ? filter.languageName : ""
+    // The language menu: every language, then the commonest maxLanguages of the server's,
+    // and the chosen one if it isn't among them, as [{name, values}]. None unless there's a
+    // choice, or one is chosen.
+    readonly property int maxLanguages: 6
+    readonly property var languageOptions: {
+        if (!hasContentType)
+            return []
+        const options = bookOrbit.languages.slice(0, maxLanguages)
+        if (languageName !== "" && !options.some(option => option.name === languageName))
+            options.push({ name: languageName, values: languages })
+        if (options.length < 2 && languageName === "")
+            return []
+        return [{ name: qsTr("All languages"), values: [] }].concat(options)
+    }
     // "books", "ebooks" or "audiobooks", which the empty lists' texts are chosen by
     readonly property string contentNoun: allContent ? "books" : ebooks ? "ebooks" : "audiobooks"
     // The same, after "downloaded" when downloaded only
@@ -52,7 +69,10 @@ QtObject {
             return library.name
         if (hasLibraries && bookOrbit.session.online && bookOrbit.session.libraries.length === 0)
             return qsTr("Library")
-        return allContent ? qsTr("All titles") : ebooks ? qsTr("Ebooks") : qsTr("Audiobooks")
+        const content = allContent ? qsTr("All titles") : ebooks ? qsTr("Ebooks") : qsTr("Audiobooks")
+        if (languageName === "")
+            return content
+        return allContent ? languageName : content + " · " + languageName
     }
     // Whether the view has a filter button
     readonly property bool hasFilter: hasContentType || libraryOptions.length > 0
@@ -109,5 +129,9 @@ QtObject {
     }
     function setDownloadedOnly(on) {
         filter.setDownloadedOnly(on)
+    }
+    // A language from languageOptions, or every language for no values
+    function chooseLanguage(name, values) {
+        filter.setLanguage(name, values)
     }
 }

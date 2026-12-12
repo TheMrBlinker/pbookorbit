@@ -76,6 +76,17 @@ QVariantMap row(const QVariantMap &book, const QString &dayField = {});
 bool isFinished(const QVariantMap &book);
 // Every series a book is in
 QStringList seriesNames(const QVariantMap &book);
+// A record's language as the server has it, such as "de", "ger" or "German"; empty if none
+QString languageOf(const QVariantMap &book);
+// Whether a record is in one of languages, ignoring case; every record is for none
+bool inLanguages(const QVariantMap &book, const QStringList &languages);
+// A language's name in that language: "Deutsch" for "de", "ger", "de-DE" or "German",
+// "English" for "en". Values it doesn't know stay as they are.
+QString languageName(const QString &value);
+// The filter menu's languages, from the server's list of language values (most common
+// first): [{name, values}], one per name, so "de" and "ger" are one choice, in the same
+// order
+QVariantList languageOptions(const QStringList &values);
 // The books in a library, or all of them for -1. Books saved without a libraryId are in
 // every library.
 QVariantList booksIn(const QVariantList &books, int libraryId);

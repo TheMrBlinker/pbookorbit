@@ -57,11 +57,11 @@ public:
     // Sorts by "name", "bookCount", "lastAddedAt", "readProgress" or, for authors,
     // "sortName"
     Q_INVOKABLE void setSort(const QString &field, bool descending);
-    // setSort(), keeping only groups with books in formats (and, with localOnly, among the
-    // local books in its library). Choosing formats, without localOnly, looks up every
-    // row's books.
+    // setSort(), keeping only groups with books in formats and with one of the language
+    // values (and, with localOnly, among the local books in its library). Choosing formats
+    // or languages, without localOnly, looks up every row's books.
     Q_INVOKABLE void setQuery(const QString &sortField, bool descending, const QStringList &formats,
-                              bool localOnly = false);
+                              const QStringList &languages = {}, bool localOnly = false);
     // Lists the groups with books in this library, or in any for -1 (the default). A change
     // empties the list, and the next load() fetches it. Saved, if keepLibrary() was called.
     Q_INVOKABLE void setLibrary(int libraryId);
@@ -87,18 +87,19 @@ signals:
 
 protected:
     // The books a lookup has found for a row so far: each book's formats by its companion
-    // key, so a separate ebook and audiobook count once, and for an author the series each
-    // is in
+    // key, so a separate ebook and audiobook count once, their languages, and for an author
+    // the series each is in
     struct FoundBooks {
         QHash<QString, QStringList> formatsOf;
+        QHash<QString, QStringList> languagesOf;
         QHash<QString, QStringList> seriesOf;
         QStringList formats;
 
         // What earlier pages of the same lookup found
         static FoundBooks in(const QVariantMap &row);
         void add(const QVariantMap &book, bool withSeries);
-        // Sets the row's books, formats and, withSeries, bookSeries. Once complete, its
-        // counts too.
+        // Sets the row's books, bookLanguages, formats and, withSeries, bookSeries. Once
+        // complete, its counts too.
         void putIn(QVariantMap &row, bool withSeries, bool complete) const;
     };
 
@@ -120,8 +121,8 @@ protected:
     virtual bool inLibraries() const { return true; }
 
     // Whether every row needs looking up, those in view first, not just those in view:
-    // filtering by format, not just to the local books
-    bool lookUpAll() const { return !m_formats.isEmpty() && !m_localOnly; }
+    // filtering by format or language, not just to the local books
+    bool lookUpAll() const { return (!m_formats.isEmpty() || !m_languages.isEmpty()) && !m_localOnly; }
     // The rows to show, of those loaded (or cached)
     QList<QVariantMap> filtered(const QList<QVariantMap> &rows) const;
 
@@ -194,6 +195,7 @@ protected:
     bool m_allLookedUp = false;
     // setQuery()'s filter
     QStringList m_formats;
+    QStringList m_languages;
     bool m_localOnly = false;
     // Rows whose books have been looked up since the list was loaded, by id
     QSet<int> m_lookedUp;

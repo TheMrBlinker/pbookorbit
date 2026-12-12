@@ -582,7 +582,12 @@
 <context>
     <name>ListQuery</name>
     <message>
-        <location filename="../src/qml/ListQuery.qml" line="+44"/>
+        <location filename="../src/qml/ListQuery.qml" line="+42"/>
+        <source>All languages</source>
+        <translation>Alle Sprachen</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>All libraries</source>
         <translation>Alle Bibliotheken</translation>
     </message>
@@ -656,7 +661,7 @@
 <context>
     <name>PagedBookList</name>
     <message>
-        <location filename="../src/core/pagedbooklist.cpp" line="+336"/>
+        <location filename="../src/core/pagedbooklist.cpp" line="+346"/>
         <source>Never</source>
         <translation>Nie</translation>
     </message>
@@ -944,7 +949,7 @@
 <context>
     <name>bookrecords</name>
     <message>
-        <location filename="../src/core/bookrecords.cpp" line="+236"/>
+        <location filename="../src/core/bookrecords.cpp" line="+238"/>
         <source>Completed</source>
         <translation>Gelesen</translation>
     </message>
@@ -1186,7 +1191,17 @@
         <translation>Nur heruntergeladene</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+10"/>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>All languages</source>
+        <translation>Alle Sprachen</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>Sort by</source>
         <translation>Sortieren nach</translation>
     </message>
