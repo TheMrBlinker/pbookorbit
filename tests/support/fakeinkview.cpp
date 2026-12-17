@@ -125,10 +125,13 @@ int GetSupportedFileTypesLength()
     return int(FakeInkview::instance()->fileTypes.size());
 }
 
-// The text itself when there's no translation, as the real one does
+// The text itself when there's no translation, as the real one does. Text the app shows
+// asks for a translation too, also between tests, when there's no FakeInkview.
 const char *GetLangText(const char *s)
 {
-    const auto &texts = FakeInkview::instance()->langTexts;
+    if (!current)
+        return s;
+    const auto &texts = current->langTexts;
     const auto it = texts.constFind(s);
     return it == texts.cend() ? s : it->constData();
 }

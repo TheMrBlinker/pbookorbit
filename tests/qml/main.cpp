@@ -20,6 +20,7 @@
 #include "core/downloads.h"
 #include "core/updater.h"
 #include "core/formats.h"
+#include "core/translator.h"
 #include "fakeinkview.h"
 #include "fakekeyboard.h"
 #include "fakeserver.h"
@@ -317,6 +318,11 @@ public slots:
     void applicationAvailable()
     {
         qputenv("QML_DISABLE_DISK_CACHE", "1");
+        // In English, as the app's main.cpp installs it. System keys go to FakeInkview, which
+        // has none, so English stays.
+        QLocale::setDefault(Translator::locale("en"));
+        static Translator translator("en");
+        QCoreApplication::installTranslator(&translator);
     }
 
     void qmlEngineAvailable(QQmlEngine *engine)
@@ -325,6 +331,7 @@ public slots:
         engine->addImageProvider("inverted", new InvertedImageProvider);
         QQmlContext *context = engine->rootContext();
         context->setContextProperty("dpScale", 1.0);
+        context->setContextProperty("twelveHourClock", false);
         context->setContextProperty("screenWidth", 600);
         context->setContextProperty("windowHeight", 800);
         auto *server = new FakeServer(engine);

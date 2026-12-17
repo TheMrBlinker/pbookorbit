@@ -296,3 +296,37 @@ type information for qmlcachegen (`CONFIG += qmltypes` in qmake, or CMake's
 `qt_add_qml_module`); typed book/group/author objects instead of `var`. Most of these
 bindings run once when an item is created (layout maths), so the likely gain is in the
 list delegates (`BookRow`, `GroupRow`), created while scrolling.
+
+## Languages
+
+The firmware's own Qt apps translate with the system's language files, not Qt's `.qm`
+files; the device has none. Found on firmware 6.10 by disassembling its Qt controls
+plugin, `/ebrmain/qml/com/pocketbook/controls/libpbcomponents_plugin.so`:
+
+- Its QML marks text with system keys: `qsTr("@Cancel")`.
+- The plugin's `initializeEngine()` installs a `QTranslator` subclass,
+  `pocketbook::components::Translator`. Its `translate()` calls
+  `GetLangTextPlural(text, n)` when there's a count, and otherwise
+  `pocketbook::utilities::HumanText(text)` (libcommon_utilities, `pbhuman.h` in the SDK),
+  which looks up text starting with `@` with `GetLangText()` and leaves other text alone.
+- Nothing calls `QQmlEngine::retranslate()`, so the apps take the language when they start.
+
+The files are `/ebrmain/language/<code>.txt`, about 5,000 lines of `@Key=Text` after a
+first line with the language's own name, in 39 languages on the Era Color. A file of the
+same name in `system/language` on the user's storage adds to them. Some keys are missing
+or empty in some languages (`@SortBy` in French), and `GetLangText()` gives the key back
+for one it doesn't have. Plurals are `Key`, `Key_2` and `Key_3`, and placeholders `%1` in
+the newer text, `%s` in the older. The emulator's system folder has only an older
+`en.txt`.
+
+`currentLang()` gives the language's code (`language=` in `global.cfg`). Most codes are
+ISO 639-1, but `am` is Armenian, `ch` Simplified Chinese, `zh` Traditional Chinese, `gr`
+Georgian and `no` Norwegian Bokmål. `IsRTL()` says whether it's written right to left
+(Hebrew, Arabic).
+
+The system's apps don't format dates by language. Book info and the library use fixed
+patterns (`dd/MM/yy hh:mm`, `yyyy/MM/dd`), and the `@TimeFormat*` keys are the same
+strftime patterns in every language. The firmware's Qt `Global.qml` does use
+`toLocaleDateString(Qt.locale(), Locale.ShortFormat)` for short dates. The 12- or 24-hour
+clock is `timeformat` in `global.cfg`: inkview reads it as `ReadInt(cfg, "timeformat", 0)`
+and takes 1 as 12-hour.

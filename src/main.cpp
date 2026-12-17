@@ -13,6 +13,7 @@
 #include "core/diagnostics.h"
 #include "ui/covers.h"
 #include "core/downloads.h"
+#include "core/translator.h"
 #include "core/updater.h"
 #include "ui/accessibility.h"
 #include "ui/eink.h"
@@ -31,6 +32,11 @@ int main(int argc, char *argv[])
 
     QGuiApplication app(argc, argv);
     diagnostics::captureQtMessages();
+    // The system's language, read once at startup, as the system's own apps do
+    const QString language = QString::fromUtf8(currentLang());
+    QLocale::setDefault(Translator::locale(language));
+    Translator translator(language);
+    app.installTranslator(&translator);
     // A blinking cursor redraws the screen twice a second while a text field has focus, and
     // every redraw is a slow e-ink update. Keep it solid.
     app.styleHints()->setCursorFlashTime(0);
@@ -63,6 +69,8 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("screenWidth", ScreenWidth());
+    // For times, read once like the language
+    engine.rootContext()->setContextProperty("twelveHourClock", Translator::twelveHourClock());
     // Pixels per dp for units.js, scaled the same way as the SDK's qml_test example
     engine.rootContext()->setContextProperty("dpScale", get_screen_dpi() * get_screen_scale_factor() / 160.0);
     // Leave room for the system status bar, as the SDK's browser-minimal example does
@@ -91,6 +99,9 @@ int main(int argc, char *argv[])
                          .arg(get_screen_dpi()).arg(get_screen_scale_factor()));
     diagnostics::log(QString("font %1, Qt using %2")
                          .arg(QString::fromUtf8(iv_get_default_font(FONT_FAMILY)), QFontInfo(app.font()).family()));
+    diagnostics::log(QString("language %1, locale %2, %3 own translation, %4-hour clock")
+                         .arg(language, QLocale().name(), translator.hasAppTranslation() ? "with" : "no",
+                              Translator::twelveHourClock() ? "12" : "24"));
     // Once the first frame is drawn, so the window shows before anything waits on the network
     QObject::connect(qobject_cast<QQuickWindow *>(engine.rootObjects().first()), &QQuickWindow::frameSwapped,
                      &client, &BookOrbitClient::start, Qt::SingleShotConnection);

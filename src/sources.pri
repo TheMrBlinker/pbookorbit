@@ -23,6 +23,7 @@ SOURCES += \
     $$PWD/core/savefile.cpp \
     $$PWD/core/session.cpp \
     $$PWD/core/systemlibrary.cpp \
+    $$PWD/core/translator.cpp \
     $$PWD/core/updater.cpp \
     $$PWD/core/zipreader.cpp \
     $$PWD/ui/accents.cpp \
@@ -58,6 +59,7 @@ HEADERS += \
     $$PWD/core/session.h \
     $$PWD/core/formats.h \
     $$PWD/core/systemlibrary.h \
+    $$PWD/core/translator.h \
     $$PWD/core/updater.h \
     $$PWD/core/zipreader.h \
     $$PWD/ui/accents.h \
