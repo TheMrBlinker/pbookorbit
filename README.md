@@ -107,7 +107,8 @@ make release SERVER=books.example.com
 The app shows its text in the system's language: the words the system's own apps use come
 from the firmware's language files, and the rest from translations in `src/i18n`, which
 `make translations` updates from the source. See Languages in
-[docs/technical.md](docs/technical.md).
+[docs/technical.md](docs/technical.md), and [src/i18n/TRANSLATIONS.md](src/i18n/TRANSLATIONS.md)
+to translate the app.
 
 The icons are SVGs in `src/icons`. Run `make icons` after editing them to regenerate the
 BMPs (you'll need `rsvg-convert` and ImageMagick).
