@@ -73,3 +73,36 @@
 - Test the author info page picking up an author's formats and series when they arrive
   after the list (its `Connections` on `bookOrbit.authors`). Nothing covers it: splitting
   that `Connections` in the client refactor only showed up as a QML warning.
+- Opening a downloaded book: if BookOrbit's file has changed since it was downloaded,
+  offer the new copy first ("A newer copy is in BookOrbit. Download it? Your place and
+  highlights may move."), and otherwise open the book as now. KOReader's BookOrbit plugin
+  matches a book by its file's partial MD5; a copy whose bytes differ from the library
+  file (`positionCompatible` false in its match) only syncs progress as a percentage, and
+  its highlights and bookmarks don't sync until it's downloaded again. Found on the Era
+  Color in November 2026: Mort, Equal Rites and Babylon's Ashes, copied on in September,
+  no longer match their library files, while a book downloaded by PBookOrbit (Sourcery)
+  matches exactly. Check what the API gives to compare against (a file hash, size or
+  modified time on `books/files`), and keep the replace safe: download beside the old file
+  and swap only when complete.
+- Older BookOrbit servers: decide how the app copes with one that lacks newer API parts
+  before relying on any of the items below. `GET /app-info` lists the server's `version`
+  and `features` (see The BookOrbit API in docs/technical.md); the options are checking
+  those, falling back to today's behaviour, or a minimum server version. Not urgent while
+  PBookOrbit has no stable release.
+- Linked editions (`book-links`, BookOrbit 3.7): BookOrbit can link a book's editions,
+  ebooks and audiobooks included, into one work. Use the links (`linked` on list items,
+  `linkedBooks` on a book) to group a book's versions instead of guessing from title and
+  first author (`companionKey()` in `src/core/bookrecords.cpp`), and count with
+  `workCount`. Ties in with getting or opening a book's other version, above.
+- Series units (BookOrbit 3.11): a series book can be a volume, chapter or issue
+  (`seriesUnit`, run in `seriesVolumeIndex`). The Series order sections label by
+  `seriesIndex` alone, so a manga series with "Vol. 1" and "Ch. 1" shows two "1"
+  sections, and the offline sort in `PagedBookList::sortKey()` ignores units and puts
+  specials with the volumes where the server puts them last.
+- Hidden libraries (BookOrbit 3.9): users can hide libraries from Series. The
+  all-libraries `/series` list leaves them out, but a series' books come from
+  `/books/query`, which doesn't, so a series in a shown and a hidden library lists books
+  from both where the web shows only the shown library's.
+- Series and author cover versions (in BookOrbit after 3.12): `coverVersionByBookId` on
+  series and `coverVersion` on authors. Once released, take series cover versions from
+  them rather than the series' books (formats still need the lookup).

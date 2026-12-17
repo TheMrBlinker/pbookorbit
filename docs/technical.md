@@ -759,9 +759,14 @@ temporary folder. The client's log has no folder there, so it goes to the test o
 ## The BookOrbit API
 
 BookOrbit's API isn't documented. This comes from its source (`server/src/modules/`, types
-in `packages/types/src/`), its web client (`client/src`) and testing against a server.
+in `packages/types/src/`), its web client (`client/src`) and testing against a server. Last
+checked against BookOrbit 3.12.0.
 
 - Base URL: `<server>/api/v1`
+- Pages are numbered from 0, in query bodies and query strings alike.
+- `GET /app-info` returns the server's `version` and `features`, the names of optional API
+  parts it supports (listed in `packages/types/src/app-info.ts`, since 3.3). BookOrbit's
+  own apps check these before using newer fields; this app doesn't yet.
 - Errors are in NestJS format: `{"statusCode": 401, "message": "Invalid credentials"}`,
   where `message` may also be an array.
 
@@ -790,19 +795,29 @@ On a 401 the client refreshes and retries the request once.
 ### Libraries and books
 
 - `GET /libraries` returns the user's libraries, `[{id, name, bookCount, ...}]`, in the
-  user's order.
+  user's order. Here and on collections, series and authors, `bookCount` counts every
+  record and `workCount` counts linked editions once.
 - `POST /libraries/:id/books` takes a `BookQuery` (`packages/types/src/query.ts`) and
   returns a page of books:
 
   ```json
-  {"sort": [{"field": "addedAt", "dir": "desc"}], "pagination": {"page": 1, "size": 20},
+  {"sort": [{"field": "addedAt", "dir": "desc"}], "pagination": {"page": 0, "size": 20},
    "q": "optional search text", "filter": {"optional": "GroupRule"}}
   ```
 
   The response is `{items, total, page, size}`. Items include `id`, `libraryId`, `title`,
   `authors`, `seriesName`, `seriesIndex`, `files: [{id, format, role, sizeBytes}]`,
-  `hasCover`, `readingProgress` and `readStatus`. Sort fields are listed in
-  `StaticSortField`.
+  `hasCover`, `coverVersion`, `readingProgress` and `readStatus`. Sort fields are listed
+  in `StaticSortField`.
+  - `seriesMemberships` lists every series the book is in. `seriesUnit` says whether it's
+    a `volume`, `chapter` or `issue` (or null), and `seriesVolumeIndex` is the run a
+    chapter or issue belongs to. The server's `seriesIndex` sort orders by these, with
+    specials (no unit or number) last. Units and runs arrived in 3.11.
+  - Books can be linked as editions of one work, such as an ebook and its audiobook. A
+    linked book has `linked` (the others in its group); `GET /books/:id` has
+    `linkedBooks`, `linkGroupId` and `linkIsLead`. Lists keep every edition unless the
+    query sets `collapseLinked`. Servers advertise this as the `book-links` feature
+    (3.7), and edition names as `book-editions` (3.10).
 - `POST /books/query` takes the same query across every library the user can see. It has
   no jump buckets, and its title order uses a sort title the items don't include, so
   lists from it sorted by title or author have no A-Z sections.
@@ -813,9 +828,11 @@ On a 401 the client refreshes and retries the request once.
   - Date sorts give `kind: "temporal"` buckets by day, month or year (`granularity`, the
     finest that fits), in the user's time zone, with an `isUnknown` bucket last for books
     with no date.
-  - List entries have no last read date (`lastReadAt` is the latest
-    `reading_progress.last_read_at` of the book's files), so these buckets are the only
-    way to section the Recently read sort.
+  - List entries have no last read date (`lastReadAt` is the latest reading session
+    start or saved progress across the book's files), so these buckets are the only way
+    to section the Recently read sort.
+  - The `seriesIndex` sort has no buckets (400, "jump buckets are not available for
+    this sort").
 - `GET /books/:id` returns a single book in full, including each file's `filename` and
   `fileHash`.
 - `GET /books/:id/thumbnail` returns the cover.
