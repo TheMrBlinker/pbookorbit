@@ -61,6 +61,12 @@
   the launcher for that build only; and its firmware's Qt is 6.10.3, so the QML compiled
   for the SDK's 6.8.2 is ignored (see Compiled QML in NOTES.md). Then add RK3566-6.11 to
   `RELEASE_SDKS` in the Makefile.
+  Possibly simpler, to try on an InkPad One first: `QQuickWindow::setGraphicsApi(
+  QSGRendererInterface::Software)` in `main.cpp` instead of the two variables (it's what makes
+  the kit's skeleton app draw with the RK3566 SDK in the emulator), and a `qt6.conf` beside
+  the binary instead of the paths (contents in the kit's README, Installing on the device).
+  That would leave the launcher the same for every build. The RK3566-6.12 SDK (in
+  `sdks.conf`) may also match the firmware's Qt 6.10.3, as B300-6.12 does: check its version.
 - Search: test what a failed search shows. If it hides the error (it likely says "No books
   found"), make it say "Something went wrong" like the other lists.
 - Server errors: revisit the messages and how they show. The line above a list (library,
