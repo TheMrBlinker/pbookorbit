@@ -31,8 +31,8 @@ UiTestCase {
         id: query
         ListQuery {
             sorts: [
-                { name: "Date added", field: "addedAt", descending: true },
-                { name: "Title", field: "title", descending: false }
+                { name: "Date added", by: "By Date added", field: "addedAt", descending: true },
+                { name: "Title", by: "By Title", field: "title", descending: false }
             ]
             sortIndex: 1
         }
@@ -134,16 +134,6 @@ UiTestCase {
         verify(empty.visible)
         compare(empty.title, "Something went wrong")
         compare(empty.text, "Internal server error (HTTP 500)")
-    }
-
-    function test_offlineText() {
-        make(0)
-
-        compare(root.offlineText(), "You're currently offline, only downloaded books can be shown.")
-        compare(root.offlineText("series with downloaded books"),
-                "You're currently offline, only series with downloaded books can be shown.")
-        compare(root.offlineText("downloaded books", "searched"),
-                "You're currently offline, only downloaded books can be searched.")
     }
 
     // A page opened over the views: its title in a toolbar, with a back button

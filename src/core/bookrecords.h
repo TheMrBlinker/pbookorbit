@@ -77,5 +77,7 @@ void sortAuthors(QStringList &authors);
 void sortFormats(QStringList &formats);
 // "A" to "Z" for keys starting with a letter, otherwise "#", matching BookOrbit
 QString letterSection(const QString &key);
+// The section label for books never read, in a list by read date
+QString neverLabel();
 
 }

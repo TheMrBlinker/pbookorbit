@@ -56,6 +56,11 @@ function formatsOnDevice(book, downloads) {
     return formats
 }
 
+// A version's name, "Ebook" or "Audiobook", from its kind
+function kindName(kind) {
+    return kind === "audiobook" ? qsTr("Audiobook", "@Audiobook") : qsTr("Ebook")
+}
+
 // Which versions are on the device, the ebook first: ["ebook", "audiobook"], or fewer
 function kindsOnDevice(book, downloads) {
     let kinds = []

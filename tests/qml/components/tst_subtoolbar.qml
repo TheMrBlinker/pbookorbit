@@ -19,8 +19,8 @@ UiTestCase {
         id: listQuery
         ListQuery {
             sorts: [
-                { name: "Title", field: "title", descending: false },
-                { name: "Author", field: "author", descending: false }
+                { name: "Title", by: "By Title", field: "title", descending: false },
+                { name: "Author", by: "By Author", field: "author", descending: false }
             ]
         }
     }

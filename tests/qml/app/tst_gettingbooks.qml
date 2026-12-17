@@ -61,7 +61,7 @@ AppTestCase {
 
         mouseClick(bookRow("Project Hail Mary"))
         expectText(offer)
-        tapText("audiobook")
+        tapText("Audiobook")
 
         expectNoText(offer)
         expectOpenedInPlayer("/Audio Books/Project Hail Mary.m4b")
@@ -172,13 +172,13 @@ AppTestCase {
                       + "\n\n100.0 MB free"
 
         mouseClick(bookRow("Project Hail Mary"))
-        tapText("audiobook")
+        tapText("Audiobook")
         expectText("M4B, 1.1 GB won't fit in the Audio Books folder.\n\n100.0 MB free")
         tapText("Close")
 
         mouseClick(bookRow("Project Hail Mary"))
         expectText(offer)
-        tapText("ebook")
+        tapText("Ebook")
 
         expectOpenedInReader("/Books/Project Hail Mary.epub")
         compare(testApp.filesIn("Audio Books"), [], "not the audiobook")

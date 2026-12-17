@@ -1,7 +1,9 @@
 #include "core/bookrecords.h"
 #include "core/formats.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
+#include <QLocale>
 #include <QRegularExpression>
 #include <algorithm>
 
@@ -205,16 +207,17 @@ static QString statusText(const QVariantMap &book)
     const QString status = book.value("readStatus").toMap().value("status").toString();
     const double progress = book.value("readingProgress").toDouble();
     if (isFinished(book))
-        return "Completed";
+        return QCoreApplication::translate("BookRecords", "Completed", "@Completed");
     if (status == "on_hold")
-        return "On hold";
+        return QCoreApplication::translate("BookRecords", "On hold");
     if (status == "abandoned")
-        return "Abandoned";
+        return QCoreApplication::translate("BookRecords", "Abandoned");
     // Never "0%" or "100%" for a book that is part read
     if (progress > 0)
-        return QString("%1% read").arg(qBound(1, qRound(progress), 99));
+        return QCoreApplication::translate("BookRecords", "%1 read", "@PercentageRead")
+            .arg(QCoreApplication::translate("format", "%1%").arg(QLocale().toString(qBound(1, qRound(progress), 99))));
     if (status == "reading" || status == "rereading")
-        return "Reading";
+        return QCoreApplication::translate("BookRecords", "Reading");
     return {};
 }
 
@@ -241,7 +244,7 @@ QVariantMap row(const QVariantMap &book, const QString &dayField)
             row.insert("sectionLabel", date.toString("yyyy/MM/dd"));
         } else {
             section = "never";
-            row.insert("sectionLabel", "Never");
+            row.insert("sectionLabel", neverLabel());
         }
     }
     row.insert("section", section);
@@ -311,6 +314,11 @@ QString letterSection(const QString &key)
 {
     const QChar first = key.isEmpty() ? QChar() : key.at(0).toUpper();
     return first >= 'A' && first <= 'Z' ? QString(first) : QString("#");
+}
+
+QString neverLabel()
+{
+    return QCoreApplication::translate("BookRecords", "Never", "@Never");
 }
 
 }

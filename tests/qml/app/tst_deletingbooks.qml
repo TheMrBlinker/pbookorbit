@@ -76,7 +76,7 @@ AppTestCase {
         const question = "Delete the ebook or the audiobook of Project Hail Mary from your device?"
 
         deleteBook("Project Hail Mary", question)
-        tapText("audiobook")
+        tapText("Audiobook")
 
         expectNoText(question)
         compare(testApp.filesIn("Audio Books"), [], "the audiobook is gone")

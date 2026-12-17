@@ -8,12 +8,13 @@ QtObject {
     // Where the content type and Downloaded only are kept: a ListFilter
     property QtObject filter: bookOrbit.filter
 
-    // The sorts, as [{name, field, descending}]: the menu's name, the BookOrbit sort field,
-    // and the default direction
+    // The sorts, as [{name, by, field, descending}]: the menu's name, the sub-toolbar's
+    // ("By Title"), the BookOrbit sort field, and the default direction
     property var sorts: []
     readonly property var sortOptions: sorts.map(sort => sort.name)
-    // The chosen sort's name and field
+    // The chosen sort's names and field
     readonly property string sortName: sorts.length > 0 ? sorts[sortIndex].name : ""
+    readonly property string sortBy: sorts.length > 0 ? sorts[sortIndex].by : ""
     readonly property string sortField: sorts.length > 0 ? sorts[sortIndex].field : ""
 
     // Whether the view filters by content type and downloaded only
@@ -24,10 +25,16 @@ QtObject {
     readonly property bool allContent: ebooks && audiobooks
     // The formats shown, none for all
     readonly property var formats: allContent ? [] : downloads.formatsOf(ebooks ? "ebook" : "audiobook")
-    // "books", "ebooks" or "audiobooks", for empty lists
-    readonly property string contentNoun: allContent ? "books" : ebooks ? "ebooks" : "audiobooks"
-    // The same, after "downloaded" when downloaded only
-    readonly property string listedNoun: (downloadedOnly ? "downloaded " : "") + contentNoun
+    // For an empty list: "No books", "No downloaded ebooks" and so on
+    readonly property string noneText: downloadedOnly
+        ? (allContent ? qsTr("No downloaded books") : ebooks ? qsTr("No downloaded ebooks") : qsTr("No downloaded audiobooks"))
+        : (allContent ? qsTr("No books") : ebooks ? qsTr("No ebooks") : qsTr("No audiobooks"))
+    // The same for a search: "No books found", "No downloaded ebooks found" and so on
+    readonly property string noneFoundText: downloadedOnly
+        ? (allContent ? qsTr("No downloaded books found") : ebooks ? qsTr("No downloaded ebooks found")
+                                                                   : qsTr("No downloaded audiobooks found"))
+        : (allContent ? qsTr("No books found", "@NoBooksFound") : ebooks ? qsTr("No ebooks found")
+                                                                         : qsTr("No audiobooks found"))
 
     // Whether the view can be set to a library, and to all of them. libraryChosen() says
     // when one is chosen; the view sets libraryId.
@@ -41,7 +48,7 @@ QtObject {
         const libraries = bookOrbit.session.libraries
         if (!hasLibraries || libraries.length < 2 || !bookOrbit.session.online)
             return []
-        return (allLibraries ? [{ id: -1, name: "All libraries" }] : []).concat(libraries)
+        return (allLibraries ? [{ id: -1, name: qsTr("All libraries") }] : []).concat(libraries)
     }
 
     // The filter button's label: the library when there's a choice of them, else the
@@ -51,8 +58,8 @@ QtObject {
         if (library)
             return library.name
         if (hasLibraries && bookOrbit.session.online && bookOrbit.session.libraries.length === 0)
-            return "Library"
-        return allContent ? "All titles" : ebooks ? "Ebooks" : "Audiobooks"
+            return qsTr("Library", "@Library")
+        return allContent ? qsTr("All titles", "@AllTitles") : ebooks ? qsTr("Ebooks") : qsTr("Audiobooks", "@Audiobooks")
     }
     // Whether the view has a filter button
     readonly property bool hasFilter: hasContentType || libraryOptions.length > 0

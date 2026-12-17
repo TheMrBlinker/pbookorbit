@@ -14,6 +14,7 @@ TestCase {
 
     function test_dateTime() {
         compare(Format.dateTime("2024-05-06T14:05:00"), "06/05/24 14:05")
+        compare(Format.dateTime("2024-05-06T14:05:00", true), "06/05/24 2:05 PM")
         compare(Format.dateTime(undefined), "")
     }
 
@@ -24,12 +25,6 @@ TestCase {
         compare(Format.duration(undefined), "")
     }
 
-    function test_count() {
-        compare(Format.count(1, "book"), "1 book")
-        compare(Format.count(0, "book"), "0 books")
-        compare(Format.count(3, "other"), "3 others")
-    }
-
     function test_formats() {
         compare(Format.formats(["epub", "m4b"]), "EPUB, M4B")
         compare(Format.formats([]), "")
@@ -38,5 +33,15 @@ TestCase {
     function test_fileSize() {
         compare(Format.fileSize(2000000), "1.9 MB")
         compare(Format.fileSize(100), "1 KB")
+        compare(Format.fileSize(5000000000), "4.7 GB")
+    }
+
+    function test_number() {
+        compare(Format.number(1234), "1,234")
+        compare(Format.number(1234.56, 1), "1,234.6")
+    }
+
+    function test_percent() {
+        compare(Format.percent(45), "45%")
     }
 }

@@ -146,7 +146,7 @@ Rectangle {
                 font.family: accessibility.fontFamily
                 font.pointSize: Units.body * Units.textScale()
                 font.bold: accessibility.boldText
-                placeholderText: "Search…"
+                placeholderText: qsTr("Search…", "@SearchEmptyText")
                 placeholderTextColor: Units.grey("#949494")
                 background: null
                 // Search when typing pauses, not on every letter. Clearing (under three
@@ -197,7 +197,7 @@ Rectangle {
 
         StyledText {
             anchors.centerIn: parent
-            text: "Recent searches"
+            text: qsTr("Recent searches")
             color: Units.grey("#737373")
             size: Units.body
             font.capitalization: Font.AllUppercase
@@ -263,10 +263,9 @@ Rectangle {
         menus: page.menus
         // The spinner is in the search box
         empty: true
-        emptyTitle: page.query ? "No " + page.query.listedNoun + " found"
-                               : "No books found"
-        emptyText: bookOrbit.session.online ? "Try a different title, author or series."
-                                    : offlineText("downloaded books", "searched")
+        emptyTitle: page.query ? page.query.noneFoundText : qsTr("No books found", "@NoBooksFound")
+        emptyText: bookOrbit.session.online ? qsTr("Try a different title, author or series.")
+                                    : qsTr("You're currently offline, only downloaded books can be searched.")
         onRowsWanted: (first, last) => bookOrbit.search.load(first, last)
         // Scrolling or tapping a book ends typing, which saves the search
         onScrollStarted: page.hideKeyboard()

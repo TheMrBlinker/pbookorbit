@@ -14,9 +14,9 @@ UiTestCase {
         id: listQuery
         ListQuery {
             sorts: [
-                { name: "Date added", field: "addedAt", descending: true },
-                { name: "Title", field: "title", descending: false },
-                { name: "Author", field: "author", descending: false }
+                { name: "Date added", by: "By Date added", field: "addedAt", descending: true },
+                { name: "Title", by: "By Title", field: "title", descending: false },
+                { name: "Author", by: "By Author", field: "author", descending: false }
             ]
             sortIndex: 1
         }
@@ -88,16 +88,18 @@ UiTestCase {
         compare(applied.count, 0)
     }
 
-    // The chosen sort's name and field, for the sub-toolbar and the request
+    // The chosen sort's names and field, for the menu, the sub-toolbar and the request
     function test_chosenSort() {
         make()
         compare(query.sortOptions, ["Date added", "Title", "Author"])
         compare(query.sortName, "Title")
+        compare(query.sortBy, "By Title")
         compare(query.sortField, "title")
 
         query.chooseSort(2)
 
         compare(query.sortName, "Author")
+        compare(query.sortBy, "By Author")
         compare(query.sortField, "author")
     }
 
@@ -108,8 +110,8 @@ UiTestCase {
         verify(query.ebooks && query.audiobooks, "both")
         compare(query.filterName, "All titles")
         compare(query.formats, [])
-        compare(query.contentNoun, "books")
-        compare(query.listedNoun, "books")
+        compare(query.noneText, "No books")
+        compare(query.noneFoundText, "No books found")
     }
 
     function test_justEbooks() {
@@ -118,7 +120,7 @@ UiTestCase {
         query.showContent("audiobook", false)
 
         compare(query.filterName, "Ebooks")
-        compare(query.contentNoun, "ebooks")
+        compare(query.noneText, "No ebooks")
         verify(query.formats.indexOf("epub") >= 0, "ebook formats")
         verify(query.formats.indexOf("cbz") >= 0, "comics too")
         verify(query.formats.indexOf("m4b") < 0, "not audiobook ones")
@@ -130,7 +132,7 @@ UiTestCase {
         query.showContent("ebook", false)
 
         compare(query.filterName, "Audiobooks")
-        compare(query.contentNoun, "audiobooks")
+        compare(query.noneText, "No audiobooks")
         verify(query.formats.indexOf("m4b") >= 0, "audiobook formats")
         verify(query.formats.indexOf("epub") < 0, "not ebook ones")
     }
@@ -182,7 +184,8 @@ UiTestCase {
         query.setDownloadedOnly(true)
 
         verify(query.downloadedOnly, "on as chosen")
-        compare(query.listedNoun, "downloaded books")
+        compare(query.noneText, "No downloaded books")
+        compare(query.noneFoundText, "No downloaded books found")
     }
 
     // Offline only downloads can show, whatever was chosen, and the choice is kept for

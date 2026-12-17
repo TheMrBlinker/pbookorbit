@@ -44,10 +44,8 @@ Rectangle {
     property string emptyTitle
     property string emptyText
 
-    // For emptyText offline: "You're currently offline, only downloaded books can be shown."
-    function offlineText(what = "downloaded books", verb = "shown") {
-        return "You're currently offline, only " + what + " can be " + verb + "."
-    }
+    // For emptyText offline, on pages of books
+    readonly property string offlineText: qsTr("You're currently offline, only downloaded books can be shown.")
 
     // So the tests can tell the lists apart
     property string listName: "list"
@@ -247,7 +245,7 @@ Rectangle {
         anchors.fill: rows
         anchors.topMargin: rows.headerItem ? rows.headerItem.height : 0
         visible: rows.count === 0 && !spinner.visible && (page.empty || page.error !== "")
-        title: page.error !== "" ? "Something went wrong" : page.emptyTitle
+        title: page.error !== "" ? qsTr("Something went wrong", "@something_went_wrong") : page.emptyTitle
         text: page.error !== "" ? page.error : page.emptyText
     }
 }

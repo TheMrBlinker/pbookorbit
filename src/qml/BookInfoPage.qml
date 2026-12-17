@@ -119,10 +119,10 @@ InfoPage {
         // Only the chosen version's, when there's a choice
         if (hasKinds)
             paths = paths.filter(path => downloads.kindOf(path.split(".").pop()) === kind)
-        return paths.map(path => path.replace(/^.*\/mnt\/ext1\//, "Internal memory/"))
+        return paths.map(path => path.replace(/^.*\/mnt\/ext1\//, qsTr("Internal memory", "@DeviceMemory") + "/"))
     }
 
-    title: "Book info / " + (book.title || "")
+    title: qsTr("Book info", "@BookInfo") + " / " + (book.title || "")
 
     // Cover with the main fields beside it
     Item {
@@ -148,12 +148,14 @@ InfoPage {
             // Label and value, plus the field and names for links
             Repeater {
                 model: [
-                    ["Title", page.book.title || ""],
-                    [(page.book.authors || []).length > 1 ? "Authors" : "Author", (page.book.authors || []).join(", "),
+                    [qsTr("Title", "@Title"), page.book.title || ""],
+                    [(page.book.authors || []).length > 1 ? qsTr("Authors", "@Authors") : qsTr("Author", "@Author"),
+                     (page.book.authors || []).join(", "),
                      "author", page.book.authors || []],
-                    ["Series", page.book.seriesText || "",
+                    [qsTr("Series", "@Series"), page.book.seriesText || "",
                      "series", page.book.seriesName ? [page.book.seriesName] : []],
-                    [page.devicePaths.length > 1 ? "Files" : "File name", page.devicePaths.join("\n")],
+                    [page.devicePaths.length > 1 ? qsTr("Files", "@Files") : qsTr("File name", "@FileName"),
+                     page.devicePaths.join("\n")],
                 ]
                 InfoField {
                     required property var modelData
@@ -183,7 +185,7 @@ InfoPage {
             border.color: "black"
 
             Repeater {
-                model: [["Audiobook", "audiobook"], ["Ebook", "ebook"]]
+                model: [[Books.kindName("audiobook"), "audiobook"], [Books.kindName("ebook"), "ebook"]]
                 Item {
                     id: half
                     required property var modelData
@@ -237,10 +239,10 @@ InfoPage {
         objectName: "fileCells"
         width: parent.width
         cells: [
-            ["Added", Format.dateTime(page.record.addedAt)],
+            [qsTr("Added", "@Added"), Format.dateTime(page.record.addedAt, twelveHourClock)],
             // Size per format, in the same order
-            ["Size", page.files.map(f => Format.fileSize(f.sizeBytes)).join(", ")],
-            ["Format", Format.formats(page.files.map(f => f.format))],
+            [qsTr("Size", "@Size"), page.files.map(f => Format.fileSize(f.sizeBytes)).join(", ")],
+            [qsTr("Format", "@Format"), Format.formats(page.files.map(f => f.format))],
         ]
     }
     // From the book's details, once loaded
@@ -249,12 +251,12 @@ InfoPage {
         width: parent.width
         showTopLine: false
         cells: [
-            ["Published", Format.date(page.details.publishedDate, page.details.publishedYear)],
+            [qsTr("Published"), Format.date(page.details.publishedDate, page.details.publishedYear)],
             // Audiobooks have a length instead of pages
             (page.hasKinds ? page.kind === "ebook" : page.details.pageCount || !page.details.audioMetadata)
-                ? ["Pages", (page.details.pageCount || "").toString()]
-                : ["Length", Format.duration((page.details.audioMetadata || {}).durationSeconds)],
-            ["Language", page.details.language || ""],
+                ? [qsTr("Pages", "@Pages"), page.details.pageCount ? Format.number(page.details.pageCount) : ""]
+                : [qsTr("Length", "@AboutTrackDuration"), Format.duration((page.details.audioMetadata || {}).durationSeconds)],
+            [qsTr("Language", "@BookLanguage"), page.details.language || ""],
         ]
     }
     // A little more space under the cells than between fields, to separate the
@@ -264,19 +266,19 @@ InfoPage {
     InfoField {
         objectName: "publisherField"
         width: parent.width
-        label: "Publisher"
+        label: qsTr("Publisher", "@Publisher")
         value: page.details.publisher || ""
     }
     InfoField {
         objectName: "genresField"
         width: parent.width
-        label: "Genres"
+        label: qsTr("Genres", "@Genres")
         value: (page.details.genres || []).join(", ")
     }
     InfoField {
         objectName: "descriptionField"
         width: parent.width
-        label: "Description"
+        label: qsTr("Description", "@Description")
         value: page.details.description || ""
         showLine: false
     }
@@ -303,7 +305,7 @@ InfoPage {
                 spacing: Units.dp(8)
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Choose action"
+                    text: qsTr("Choose action")
                     color: actionMouse.pressed ? "white" : "black"
                     size: Units.body
                     font.capitalization: Font.AllUppercase
@@ -349,7 +351,7 @@ InfoPage {
                     objectName: "openBook"
                     visible: page.versionOnDevice && page.openWithTarget === null
                     icon: "e3_menu_open"
-                    text: "Open book"
+                    text: qsTr("Open book", "@OpenBook")
                     onClicked: {
                         actions.visible = false
                         page.openChosen(page.version.bookId, page.hasKinds ? page.kind : "")
@@ -359,7 +361,7 @@ InfoPage {
                     objectName: "download"
                     visible: !page.versionOnDevice
                     icon: "download_from_cloud"
-                    text: "Download"
+                    text: qsTr("Download", "@Download")
                     onClicked: {
                         actions.visible = false
                         page.downloadChosen(page.version.book, [page.version])
@@ -391,7 +393,7 @@ InfoPage {
                     objectName: "deleteBook"
                     visible: page.versionOnDevice
                     icon: "trash"
-                    text: "Delete"
+                    text: qsTr("Delete", "@Delete")
                     onClicked: {
                         actions.visible = false
                         page.deleteChosen(page.book, page.hasKinds ? page.kind : "")

@@ -53,6 +53,29 @@ private slots:
         QCOMPARE(translated("main", "Cancel", "@Cancel"), QString("Cancel"));
     }
 
+    // The source text is English. Its file has only the plural forms, which other
+    // languages fall back to until their translation has them. The count is written as
+    // the language writes numbers.
+    void englishPlurals_data()
+    {
+        QTest::addColumn<QString>("language");
+        QTest::addColumn<QString>("thousands");
+        QTest::newRow("English") << "en" << "1,234 books";
+        QTest::newRow("a language whose translation lacks them") << "de" << "1.234 books";
+        QTest::newRow("a language with no translation yet") << "fr" << "1\u202f234 books";
+    }
+    void englishPlurals()
+    {
+        QFETCH(QString, language);
+        QFETCH(QString, thousands);
+        install(language);
+
+        QCOMPARE(translated("GroupRow", "%Ln book(s)", nullptr, 1), QString("1 book"));
+        QCOMPARE(translated("GroupRow", "%Ln book(s)", nullptr, 3), QString("3 books"));
+        QCOMPARE(translated("GroupRow", "%Ln book(s)", nullptr, 1234), thousands);
+        QCOMPARE(translated("main", "Sign out"), QString("Sign out"));
+    }
+
     // The system's language codes, as currentLang() gives them, and the language files'
     // own names say they are
     void localeOfEachLanguage_data()

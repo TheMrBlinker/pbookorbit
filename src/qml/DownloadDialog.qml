@@ -66,7 +66,7 @@ SystemDialog {
     }
 
     // A line of its own under the question: "3.2 GB free"
-    readonly property string freeText: freeBytes < 0 ? "" : "\n\n" + Format.fileSize(freeBytes) + " free"
+    readonly property string freeText: freeBytes < 0 ? "" : "\n\n" + qsTr("%1 free").arg(Format.fileSize(freeBytes))
 
     function folderOf(option) {
         return downloads.fileToDownload(option.book, option.fileId).folder
@@ -77,26 +77,29 @@ SystemDialog {
         if (error !== "")
             return error
         if (!hasFile)
-            return "This book has no file to download."
+            return qsTr("This book has no file to download.")
         if (downloading)
-            return "Downloading " + fileText(chosen) + "…  " + downloads.percent + "%"
+            return qsTr("Downloading %1…  %2").arg(fileText(chosen)).arg(Format.percent(downloads.percent))
         if (tooBig)
-            return fileText(chosen) + " won't fit in the " + folderOf(chosen) + " folder." + freeText
-        if (chosen === null) {
-            // "Download the ebook (EPUB, 1.9 MB) or the audiobook (M4B, 1.1 GB) and open it?"
-            return "Download the " + options.map(o => o.kind + " (" + fileText(o) + ")").join(" or the ")
-                   + " and open it?" + freeText
-        }
-        return "Download " + fileText(chosen) + " to the " + folderOf(chosen) + " folder and open it"
-               + (app ? " in " + app.name : "") + "?" + freeText
+            return qsTr("%1 won't fit in the %2 folder.").arg(fileText(chosen)).arg(folderOf(chosen)) + freeText
+        // A choice is of the ebook and the audiobook, in that order. Briefly one option
+        // while show() changes them.
+        if (chosen === null)
+            return options.length < 2 ? ""
+                 : qsTr("Download the ebook (%1) or the audiobook (%2) and open it?")
+                       .arg(fileText(options[0])).arg(fileText(options[1])) + freeText
+        if (app)
+            return qsTr("Download %1 to the %2 folder and open it in %3?")
+                       .arg(fileText(chosen)).arg(folderOf(chosen)).arg(app.name) + freeText
+        return qsTr("Download %1 to the %2 folder and open it?").arg(fileText(chosen)).arg(folderOf(chosen)) + freeText
     }
 
     // Buttons left to right, as [label, action]; an option's index downloads it
-    buttons: downloading ? [["Cancel", "close"]]
-             : !hasFile || tooBig ? [["Close", "close"]]
-             : error !== "" ? [["Cancel", "close"], ["Try again", chosenIndex]]
-             : chosen === null ? [["Cancel", "close"]].concat(options.map((o, i) => [o.kind, i]))
-             : [["Cancel", "close"], ["Download", 0]]
+    buttons: downloading ? [[qsTr("Cancel", "@Cancel"), "close"]]
+             : !hasFile || tooBig ? [[qsTr("Close", "@Close"), "close"]]
+             : error !== "" ? [[qsTr("Cancel", "@Cancel"), "close"], [qsTr("Try again", "@TryAgain"), chosenIndex]]
+             : chosen === null ? [[qsTr("Cancel", "@Cancel"), "close"]].concat(options.map((o, i) => [Books.kindName(o.kind), i]))
+             : [[qsTr("Cancel", "@Cancel"), "close"], [qsTr("Download", "@Download"), 0]]
 
     function press(action) {
         if (action === "close") {
