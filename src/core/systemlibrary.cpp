@@ -12,7 +12,7 @@
 namespace systemlibrary {
 
 // Firmware the schemas below were checked on, as "major.minor"
-static const QStringList CHECKED_FIRMWARE{"6.10"};
+static const QStringList CHECKED_FIRMWARE{"6.10", "6.11"};
 
 // The system's library, and the audiobook player's own
 static const char *LIBRARY_DB = USERDATA "/explorer-3/explorer-3.db";

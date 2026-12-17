@@ -134,6 +134,16 @@ reads the same way:
   for 33 seconds kept the time it started (16 November 2026). The player also keeps the
   last book's position in `audiobooks/audiobooks.cfg`.
 
+Firmware 6.11 (checked 17 December 2026, without a 6.11 device): the library's schema is
+made by `/ebrmain/bin/bookshelf.app`, which no SDK has. pbposition.koplugin
+(github.com/glaucon1984/pbposition.koplugin) was verified on an Era Lite, `U710.6.11.2124`,
+and relies on the same `folders.name`, `files(folder_id, filename, book_id)`, `profiles`
+(1 is `default`) and `books_settings(bookid, profileid, ..., opentime, ...)`; it doesn't use
+`files.storageid`, so that column is unconfirmed (a missing column fails the query, which
+the app logs and skips). The player's schema is in the SDKs' `libcommon_utilities.so`:
+`files`, `folders` and `book_state` are the same in the RK3566-6.11 and B300-6.12 SDKs as in
+B300-6.10; 6.11 adds a `toc` table.
+
 The firmware version string, from `GetSoftwareVersion()`, is the model then
 major.minor.build, e.g. `U700k3.6.10.2359` (also in several files in
 `/mnt/ext1/system/config`).

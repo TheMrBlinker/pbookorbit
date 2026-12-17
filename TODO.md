@@ -9,11 +9,19 @@
   list its downloaded books offline.
 - Jump rail: dragging along it, and jumping by date for the date sorts (the jump-buckets
   endpoint returns days or months for those).
+- Jump rail: letters outside A–Z. BookOrbit's jump buckets fold accented Latin letters into
+  A–Z but keep other scripts' first letters (Cyrillic, Greek; each CJK character is its own
+  bucket), with no per-language alphabet (`letterJumpBucketExpr` in its
+  `server/src/modules/book/jump-bucket-expr.ts`). The rail drops these: `letterEntries()`
+  in `JumpRail.qml` only maps # and A–Z, and `letterSection()` puts anything else under #.
+  Add an alphabet when the library has titles in it, first when the system language uses
+  it, and compress the less relevant one with dots as series numbers do. CJK needs reading
+  data BookOrbit doesn't have.
 - Test data for reading status: the `app` test account has no reading progress or
   statuses, so "Completed" and "N% read" can't be seen in the emulator. Add a mock, e.g. an
   environment variable that makes `PagedBookList::decorateBook()` give books sample progress and statuses.
-- Check the system library's schema on firmware 6.11 and add it to `CHECKED_FIRMWARE` in
-  `src/core/systemlibrary.cpp` if it's the same.
+- Confirm the system library's schema on a 6.11 device: `files.storageid` is the one column
+  the app reads that no 6.11 source shows (see NOTES.md, The system's library database).
 - Find books: review unsure matches in a list. Since any title match is now offered, a
   device with many books can have dozens, and the dialog lists four and adds them all or
   none. Give them a page of their own, a row per file with the book it looks like, to
