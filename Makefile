@@ -27,8 +27,8 @@ pc:
 arm:
 	$(PB) arm .
 
-# The SDKs a release has a file for. RK3566-6.11 (the 1030) needs more first: see PR 1.
-RELEASE_SDKS ?= B288-6.10 B300-6.10
+# The SDKs a release has a file for. RK3566-6.11 is the InkPad One (PB1030).
+RELEASE_SDKS ?= B288-6.10 B300-6.10 RK3566-6.11
 
 # A release's files, a zip per SDK in build/release: see scripts/release.sh.
 # SERVER=books.example.com prefills the sign-in server, for builds handed to users of that

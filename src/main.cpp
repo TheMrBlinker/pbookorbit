@@ -29,6 +29,9 @@ int main(int argc, char *argv[])
 
     // Render Qt through the PocketBook e-ink platform plugin
     setenv("QT_QPA_PLATFORM", "pocketbook2", true);
+    // Qt Quick draws in software: the plugin has no OpenGL, and the RK3566's Qt is built
+    // with OpenGL ES, which would otherwise leave the window blank
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
 
     QGuiApplication app(argc, argv);
     diagnostics::captureQtMessages();

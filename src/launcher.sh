@@ -38,6 +38,14 @@ log "running from /tmp"
 export GLIBC_TUNABLES="${GLIBC_TUNABLES}${GLIBC_TUNABLES:+:}glibc.rtld.execstack=2"
 # The firmware starts apps in the C locale, which Qt warns about; KOReader sets this too
 export LC_ALL="en_US.UTF-8"
+# Hard-float devices (the RK3566's InkPad One) need pointing at the firmware's Qt libraries and
+# plugins
+if [ -e /lib/ld-linux-armhf.so.3 ]; then
+    export LD_LIBRARY_PATH="/ebrmain/lib${LD_LIBRARY_PATH:+:}${LD_LIBRARY_PATH}"
+    export QT_PLUGIN_PATH="/ebrmain/plugins${QT_PLUGIN_PATH:+:}${QT_PLUGIN_PATH}"
+    export QT_QPA_PLATFORM_PLUGIN_PATH="/ebrmain/plugins/platforms${QT_QPA_PLATFORM_PLUGIN_PATH:+:}${QT_QPA_PLATFORM_PLUGIN_PATH}"
+    log "hard-float device: firmware Qt paths set"
+fi
 
 while :; do
     # The old binary is kept, to go back to if the new one fails to start
