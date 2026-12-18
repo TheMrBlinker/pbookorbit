@@ -309,7 +309,7 @@ void Downloads::download(const QVariantMap &book, int fileId)
         for (int n = 2; taken(path); n++)
             path = QString("%1/%2 (%3)").arg(m_folder, m_title).arg(n);
         if (!QDir().mkpath(path)) {
-            finish(QString("Can't create a folder in %1").arg(folderName));
+            finish(tr("Can't create a folder in %1").arg(folderName));
             return;
         }
         m_folder = path;

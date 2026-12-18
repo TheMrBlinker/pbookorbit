@@ -58,7 +58,8 @@ using Database = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 using Query = std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)>;
 
 // Adds the wanted files' times from one database's query (path, Unix seconds) to times,
-// keeping the latest of each (or another number per path, as the query gives it). False if it couldn't be read, or only in part.
+// keeping the latest of each (or another number per path, as the query gives it). False
+// if it couldn't be read, or only in part.
 static bool readTimes(const char *file, const char *sql, const QSet<QString> &wanted,
                       QHash<QString, qint64> &times)
 {
