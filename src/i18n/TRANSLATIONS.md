@@ -21,8 +21,8 @@ with a region where it matters (`zh_CN` for Simplified Chinese, `zh_TW` for Trad
 Run `make translations` again whenever the app's text has changed. New text is added
 unfinished, text the app no longer uses is removed, and your translations are kept. The
 translations are built into the app, so a normal build picks them up. To see the app in
-your language in the emulator, follow Languages in
-[docs/technical.md](../../docs/technical.md).
+your language in the emulator, follow
+[docs/LANGUAGES.md](../../docs/LANGUAGES.md).
 
 Edit them with Qt Linguist (`qt6-tools` on most Linux distributions) or any text editor.
 

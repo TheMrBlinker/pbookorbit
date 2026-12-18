@@ -5,7 +5,7 @@
   "ADAM'S …" and the title "POCKETBOOK × B…". Try letting them grow with their text
   instead, and see whether the lists stay usable with fewer rows to a page.
 - Offline collections only know the books of collections looked up while online (see
-  `group_details` in docs/technical.md), so a collection never scrolled to online won't
+  `group_details` in docs/LOCAL_DATA.md), so a collection never scrolled to online won't
   list its downloaded books offline.
 - Jump rail: dragging along it, and jumping by date for the date sorts (the jump-buckets
   endpoint returns days or months for those).
@@ -100,7 +100,7 @@
   and swap only when complete.
 - Older BookOrbit servers: decide how the app copes with one that lacks newer API parts
   before relying on any of the items below. `GET /app-info` lists the server's `version`
-  and `features` (see The BookOrbit API in docs/technical.md); the options are checking
+  and `features` (see docs/BOOKORBIT_API.md); the options are checking
   those, falling back to today's behaviour, or a minimum server version. Not urgent while
   PBookOrbit has no stable release.
 - Linked editions (`book-links`, BookOrbit 3.7): BookOrbit can link a book's editions,

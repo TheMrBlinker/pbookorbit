@@ -1,7 +1,7 @@
 .pragma library
 
 // Dates and numbers are in the system language's formats: Qt.locale() is its locale (see
-// Languages in docs/technical.md).
+// docs/LANGUAGES.md).
 
 // The language's short date format ("dd/MM/yyyy" in English, "dd.MM.yy" in German), with
 // a four- or two-digit year

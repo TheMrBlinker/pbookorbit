@@ -1,0 +1,110 @@
+# The BookOrbit API
+
+BookOrbit's API isn't documented. This comes from its source (`server/src/modules/`, types
+in `packages/types/src/`), its web client (`client/src`) and testing against a server. Last
+checked against BookOrbit 3.12.0.
+
+- Base URL: `<server>/api/v1`
+- Pages are numbered from 0, in query bodies and query strings alike.
+- `GET /app-info` returns the server's `version` and `features`, the names of optional API
+  parts it supports (listed in `packages/types/src/app-info.ts`, since 3.3). BookOrbit's
+  own apps check these before using newer fields; this app doesn't yet.
+- Errors are in NestJS format: `{"statusCode": 401, "message": "Invalid credentials"}`,
+  where `message` may also be an array.
+
+## Sessions
+
+`POST /auth/login` with `{"username", "password", "clientKind": "native", "deviceLabel"}`
+returns `NativeCredentials` and the user:
+
+```json
+{"accessToken": "...", "accessTokenExpiresAt": "...", "refreshToken": "<64 hex>",
+ "refreshTokenExpiresAt": "...", "sessionId": 17, "user": {...}}
+```
+
+`clientKind: "native"` returns the refresh token in the body. Without it the server sets
+browser cookies instead.
+
+- Access tokens last about 15 minutes. Send them as `Authorization: Bearer <accessToken>`.
+- Refresh tokens last 7 days. `POST /auth/refresh` with `{"refreshToken"}` returns new
+  `NativeCredentials` with a new refresh token, and the old one stops working shortly
+  after. Always save the new one, and never run two refreshes at once.
+- `POST /auth/logout` with `{"refreshToken"}` ends the session.
+- Login is limited to 5 attempts a minute.
+
+On a 401 the client refreshes and retries the request once.
+
+## Libraries and books
+
+- `GET /libraries` returns the user's libraries, `[{id, name, bookCount, ...}]`, in the
+  user's order. Here and on collections, series and authors, `bookCount` counts every
+  record and `workCount` counts linked editions once.
+- `POST /libraries/:id/books` takes a `BookQuery` (`packages/types/src/query.ts`) and
+  returns a page of books:
+
+  ```json
+  {"sort": [{"field": "addedAt", "dir": "desc"}], "pagination": {"page": 0, "size": 20},
+   "q": "optional search text", "filter": {"optional": "GroupRule"}}
+  ```
+
+  The response is `{items, total, page, size}`. Items include `id`, `libraryId`, `title`,
+  `authors`, `seriesName`, `seriesIndex`, `files: [{id, format, role, sizeBytes}]`,
+  `hasCover`, `coverVersion`, `readingProgress` and `readStatus`. Sort fields are listed
+  in `StaticSortField`.
+  - `seriesMemberships` lists every series the book is in. `seriesUnit` says whether it's
+    a `volume`, `chapter` or `issue` (or null), and `seriesVolumeIndex` is the run a
+    chapter or issue belongs to. The server's `seriesIndex` sort orders by these, with
+    specials (no unit or number) last. Units and runs arrived in 3.11.
+  - Books can be linked as editions of one work, such as an ebook and its audiobook. A
+    linked book has `linked` (the others in its group); `GET /books/:id` has
+    `linkedBooks`, `linkGroupId` and `linkIsLead`. Lists keep every edition unless the
+    query sets `collapseLinked`. Servers advertise this as the `book-links` feature
+    (3.7), and edition names as `book-editions` (3.10).
+- `POST /books/query` takes the same query across every library the user can see. It has
+  no jump buckets, and its title order uses a sort title the items don't include, so
+  lists from it sorted by title or author have no A-Z sections.
+- `POST /libraries/:id/books/jump-buckets` takes the same query plus `maxBuckets` (8 to
+  64) and returns `{buckets: [{key, label, index, isUnknown}], kind, granularity}`, each
+  bucket's `index` being its first row.
+  - Letter sorts give the A-Z rail's sections.
+  - Date sorts give `kind: "temporal"` buckets by day, month or year (`granularity`, the
+    finest that fits), in the user's time zone, with an `isUnknown` bucket last for books
+    with no date.
+  - List entries have no last read date (`lastReadAt` is the latest reading session
+    start or saved progress across the book's files), so these buckets are the only way
+    to section the Recently read sort.
+  - The `seriesIndex` sort has no buckets (400, "jump buckets are not available for
+    this sort").
+- `GET /books/:id` returns a single book in full, including each file's `filename` and
+  `fileHash`.
+- `GET /books/:id/thumbnail` returns the cover.
+- `GET /books/files/:fileId/download` downloads a file.
+
+## Collections
+
+- `GET /collections` returns the user's collections and other users' public ones, in the
+  user's order: `[{id, name, icon, displayOrder, bookCount, ...}]`.
+- `POST /collections/:id/books/query` and `.../jump-buckets` work like the library
+  equivalents, with an extra `collectionOrder` sort.
+
+## Authors and series
+
+- `GET /authors?libraryId=&sort=name&order=asc&page=&size=` lists a library's authors, or
+  every library's without `libraryId`.
+- `GET /authors/:id` returns one author, including `name`, `sortName`, `description`
+  (plain text), `bookCount`, `birthDate`/`birthYear`, `deathDate`/`deathYear`, `website`,
+  `genres` and `imageUrl`.
+- `GET /series?libraryId=&sort=name&order=asc&page=&size=` lists a library's series, or
+  every library's without `libraryId`. Each has `libraryNames` for the libraries it's in
+  and `coverBookIds` for its covers, but no cover versions, formats or ebook and audiobook
+  pairs. The client gets those from the series' books: `POST /books/query` (or the list's
+  library's) filtered on `series includesAny [names]`.
+- `GET /series?libraryId=&author=<text>` lists series with any author whose name contains
+  the text, ignoring case. `author=Martin` matches every Martin, so the client filters to
+  series whose `authors` include the exact name.
+
+## Preferences
+
+- `GET /user-preferences/theme` returns `{settings: {theme, accent, ...}}`, or
+  `{settings: null}` if the user has never synced their theme. The app reads the accent
+  colour from it.

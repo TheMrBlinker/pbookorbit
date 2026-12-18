@@ -1,0 +1,69 @@
+# Tests
+
+## Running them
+
+`make test` builds the app and the tests for PC, then runs the tests headless in the
+kit's build container, on Qt's offscreen platform. It prints Qt's PASS/FAIL line for each
+test and exits non-zero if any failed.
+
+`make test-map` prints what the tests cover, from their names: each file's tests as
+sentences, under the first sentence of its opening comment. A test's name is the sentence
+it's listed as, so `test_failedDownloadCanBeTriedAgain` reads "Failed download can be
+tried again".
+
+## What's where
+
+| Folder | Holds |
+|---|---|
+| `tests/unit/<name>/` | One C++ test program each, written with Qt Test (`tst_<name>.cpp`) |
+| `tests/qml/app/` | Tests of the whole app, a file per thing a user does (`tst_gettingbooks.qml`) |
+| `tests/qml/components/` | Tests of one component on its own |
+| `tests/qml/helpers/` | `UiTestCase` and `AppTestCase`, which the QML tests build on |
+| `tests/support/` | `FakeServer`, `FakeInkview` and `FakeKeyboard` |
+| `tests/fixtures/` | The JSON and files the fake server replies with |
+| `tests/appcore/` | Everything in `src/sources.pri`, the app without `main.cpp`, as a static library the tests link against |
+
+In a C++ test every private slot is a test, a `<test>_data()` slot makes it data-driven,
+and `QSignalSpy` records signals. QML tests use Qt Quick Test: every `tst_*.qml` under
+`tests/qml/` is picked up, and each `test_*` function in one runs as a test. They import
+the QML straight from `src/qml`.
+
+## Adding a test
+
+- **C++:** copy a folder under `tests/unit/`, rename its `.pro` and `.cpp`, and add it to
+  `SUBDIRS` and the `depends` lines in `tests/tests.pro`.
+- **QML:** add a `tst_<name>.qml` to a folder under `tests/qml/`, with an `AppTestCase` or
+  `UiTestCase` (from `import "../helpers"`) whose `name` says what it covers.
+
+## Writing tests
+
+A test goes in the lowest layer where its subject is the whole story:
+
+- `app/`: what a user can do, through the whole app. A file per goal, such as getting a
+  book onto the device, not per page.
+- `components/`: what a shared component promises that is awkward to reach through the
+  app: layout, gestures, the edge cases of its inputs. Behaviour several views share is
+  tested once, here or through one view, and each view's file keeps only its own wiring.
+- `unit/`: logic on its own, as tables of inputs and results.
+
+In `app/`, one test follows the main path from the user's first tap to the outcome, named
+for what the user can do: `test_aUserCanDownloadABookAndReadIt`. A variant gets a test of
+its own when its outcome differs, named for that outcome:
+`test_aFailedDownloadCanBeTriedAgain`. A step on the way, such as a button showing or a
+dialog opening, is part of the journey rather than a test. So is something not on offer,
+checked where the user would look for it (no Delete in the menu of a book that isn't on
+the device).
+
+Tests act as the user does. They tap rows, and tap and wait for text by what the screen
+says (`tapText("Delete")`, `expectText(...)`), keeping `objectName` for things without
+text, such as icon buttons and lists. When choosing among options, they pick one that
+isn't first, so the order alone can't pass.
+
+They check what a user or the device would see: text on screen, a row's on-device mark,
+files in `Books`, what the system was asked to open, and what is still there after
+`reopen()`. They don't check the app's own records, such as `downloads.isOnDevice()` or a
+page's properties. The exception is the requests sent to the server, where the point is
+how few there are.
+
+`make test-map` shows a file's tests as sentences; each should read as something the app
+does.

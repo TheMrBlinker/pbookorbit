@@ -106,16 +106,16 @@ make release SERVER=books.example.com
 
 The app shows its text in the system's language: the words the system's own apps use come
 from the firmware's language files, and the rest from translations in `src/i18n`, which
-`make translations` updates from the source. See Languages in
-[docs/technical.md](docs/technical.md), and [src/i18n/TRANSLATIONS.md](src/i18n/TRANSLATIONS.md)
-to translate the app.
+`make translations` updates from the source. See
+[docs/LANGUAGES.md](docs/LANGUAGES.md), and [src/i18n/TRANSLATIONS.md](src/i18n/TRANSLATIONS.md) to
+translate the app.
 
 The icons are SVGs in `src/icons`. Run `make icons` after editing them to regenerate the
 BMPs (you'll need `rsvg-convert` and ImageMagick).
 
 There's more detail on how it works, including the BookOrbit API calls it makes, in
-[docs/technical.md](docs/technical.md). [NOTES.md](NOTES.md) is a collection of things
-learned about the PocketBook firmware and SDK, and [TODO.md](TODO.md) is the to-do list.
+[docs/](docs/README.md). [NOTES.md](NOTES.md) is a collection of things learned about the
+PocketBook firmware and SDK, and [TODO.md](TODO.md) is the to-do list.
 
 ## Diagnostics
 

@@ -14,7 +14,7 @@ setup:
 run:
 	$(PB) run .
 
-# Same, acting as though there were no network (see Offline in docs/technical.md)
+# Same, acting as though there were no network (see docs/SIGNING_IN_AND_OFFLINE.md)
 run-offline:
 	PB_ENV="PBOOKORBIT_OFFLINE=1 $(PB_ENV)" $(PB) run .
 
@@ -36,7 +36,7 @@ RELEASE_SDKS ?= B288-6.10 B300-6.10
 release:
 	PB=$(PB) SERVER=$(SERVER) scripts/release.sh $(RELEASE_SDKS)
 
-# Build and run the tests in tests/; see Tests in docs/technical.md
+# Build and run the tests in tests/; see docs/TESTS.md
 test:
 	$(PB) test .
 
@@ -45,7 +45,7 @@ test-map:
 	@python3 tests/map.py
 
 # Update the translations in src/i18n from the source, in the build container (see
-# Languages in docs/technical.md). LANGUAGE=de starts German's file.
+# docs/LANGUAGES.md). LANGUAGE=de starts German's file.
 translations:
 	echo "/src/scripts/translations.sh $(LANGUAGE)" | $(PB) shell .
 
