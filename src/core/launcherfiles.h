@@ -11,6 +11,9 @@ struct LauncherFiles {
 
     // The script that started this app, as it says in PBOOKORBIT_LAUNCHER
     static LauncherFiles current();
+    // The script installed beside this binary, whether or not it started the app; empty if
+    // there's none, as in the emulator
+    static LauncherFiles installed();
 
     // applications/pbookorbit, which has the app
     QString appDir() const;

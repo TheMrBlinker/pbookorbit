@@ -49,10 +49,13 @@ bool saveIfMissing(const QString &path, const QString &resource)
     return source.open(QIODevice::ReadOnly) && save(path, source.readAll());
 }
 
-// What the tile starts: the launcher script that runs the app, if there is one
+// What the tile starts: the launcher script that runs the app, if there is one. Also when
+// the script didn't start this run, so a tile that starts the binary gets pointed back at it.
 QString launcherPath()
 {
-    const QString script = LauncherFiles::current().script;
+    QString script = LauncherFiles::current().script;
+    if (script.isEmpty())
+        script = LauncherFiles::installed().script;
     return script.isEmpty() ? QCoreApplication::applicationFilePath() : script;
 }
 
