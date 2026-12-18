@@ -46,8 +46,8 @@ one of the device's built-in apps rather than a port of something else.
 
 ## Installation
 
-So far it has been tested on an Era Color running firmware 6.10, and an earlier
-contributor's build ran on an InkPad One (PB1030) with firmware 6.11. Builds are for firmware
+So far it has been tested on an Era Color running firmware 6.10. Contributors' builds have
+also run on an InkPad 4 (B288, firmware 6.10) and an InkPad One (PB1030) with firmware 6.11. Builds are for firmware
 6.10, and 6.11 on the InkPad One. It may work on other 6.10 devices. Your BookOrbit account will need permission to download books.
 
 1. Download the zip for your device from a release: `RK3566` for the InkPad One, `B300` for
