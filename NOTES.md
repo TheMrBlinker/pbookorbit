@@ -278,11 +278,12 @@ at startup and there's no QML disk cache to manage. Checked in the emulator (Oct
 `QML_DISK_CACHE=qmlc-read,qmlc-write` (which ignores the compiled-in units) compiled from
 source and wrote 38.
 
-**The units only work on the exact Qt they were built for**: their header records Qt
-6.8.2 (the SDK sysroot), and the engine rejects them on any other version, silently
-compiling from source on every launch instead. The app uses the firmware's Qt, so the
-log's "Qt 6.8.2, QML compiled for 6.8.2" line (after "started") says whether they match;
-it ends "mismatch, compiling QML at startup" when they don't.
+**The units only work on the exact Qt they were built for**: their header records the
+SDK sysroot's Qt (6.8.2 for 6.10, 6.10.3 for the RK3566-6.11 build releases use and for
+6.12), and the engine rejects them on any other version, silently compiling from source on
+every launch instead. The app uses the firmware's Qt, so the log's "Qt 6.8.2, QML compiled
+for 6.8.2" line (after "started") says whether they match; it ends "mismatch, compiling QML
+at startup" when they don't.
 
 **Few bindings are compiled to C++**: 35 functions in all, about one per file; the rest
 run as bytecode. `qmlcachegen --verbose` (the build's command plus `--verbose`) gives 950
@@ -343,34 +344,31 @@ and takes 1 as 12-hour.
 
 ## Rockchip RK3566 (InkPad One / PB1030)
 
-Tested and working on PocketBook InkPad One (PB1030) with firmware 6.11+. The RK3566
-devices need a separate SDK profile and a shell wrapper around the binary; the
-pocketbook-kit changes for this belong in that repo. This section records what the device
-needs so they can be implemented there.
+Found by koklash running the app on an InkPad One with firmware 6.11.1437 (PR 1). Releases
+have an `RK3566-6.11` file for it.
 
-**ABI — armhf, not armel.** The kernel is aarch64 (`5.10.226pocketbook`) but the
-userland is 32-bit ARM hard-float. The binary must request
-`/lib/ld-linux-armhf.so.3`; one built for soft-float (`/lib/ld-linux.so.3`, as the
-B288/B300 builds are) fails immediately with `not found`. Build flags:
-`-mfloat-abi=hard -mfpu=neon`.
+**Hard-float.** The kernel is aarch64 (`5.10.226pocketbook`) but the userland is 32-bit
+ARM hard-float, so the binary must ask for `/lib/ld-linux-armhf.so.3`. The B288 and B300
+builds ask for the soft-float `/lib/ld-linux.so.3` and fail at once with `not found`. The
+kit's RK3566 SDKs build for the right one; the app needs no flags of its own.
 
-**Firmware 6.11 executable-stack check.** As noted in the TODO, firmware 6.11 rejects
-libraries marked `GNU_STACK RWE`. A shell wrapper around the binary that exports
-`GLIBC_TUNABLES="${GLIBC_TUNABLES}${GLIBC_TUNABLES:+:}glibc.rtld.execstack=2"`
-before `exec`-ing it resolves this (the same workaround KOReader uses). The binary's
-own stack is `RW`, so only the system libraries trigger the check.
+**Executable stack.** Firmware 6.11 rejects libraries marked `GNU_STACK RWE`. The launcher
+sets `GLIBC_TUNABLES=...glibc.rtld.execstack=2` for every build, as the B288 and B300
+devices get 6.11 too. The binary's own stack is `RW`; only system libraries trip it.
 
-**Software RHI.** The InkPad One's display (1404x1872 monochrome E Ink) does not
-support hardware OpenGL. Qt SceneGraph fails with `Qt: Failed to create RHI (backend 2)`
-unless `QSG_RHI_BACKEND=software` and `QT_QUICK_BACKEND=software` are set.
+**Software drawing.** The firmware's Qt is built with OpenGL ES, which the `pocketbook2`
+platform plugin doesn't provide, so Qt Quick fails with `Qt: Failed to create RHI (backend
+2)`. `main.cpp` calls `QQuickWindow::setGraphicsApi(QSGRendererInterface::Software)` before
+creating the app, as the kit's skeleton does; the 6.10 Qt has no OpenGL and draws in
+software anyway. This replaces the `QSG_RHI_BACKEND=software` and `QT_QUICK_BACKEND=software`
+the PR's launcher set.
 
-**Qt platform plugin path.** The `pocketbook2` platform plugin is at
-`/ebrmain/plugins/platforms/libqpocketbook2.so`. The wrapper must add
-`/ebrmain/plugins/platforms` to `QT_QPA_PLATFORM_PLUGIN_PATH` and `/ebrmain/lib` to
-`LD_LIBRARY_PATH` so Qt finds both the plugin and the system Qt libraries.
+**Firmware paths.** The plugin is `/ebrmain/plugins/platforms/libqpocketbook2.so`. On a
+hard-float device (`/lib/ld-linux-armhf.so.3` exists) the launcher adds `/ebrmain/lib` to
+`LD_LIBRARY_PATH`, `/ebrmain/plugins` to `QT_PLUGIN_PATH` and `/ebrmain/plugins/platforms`
+to `QT_QPA_PLATFORM_PLUGIN_PATH`. The Era Color (6.10) has only the soft-float loader, so
+it's untouched.
 
-**qtquickcompiler on mismatched Qt.** The InkPad One ships Qt 6.10.3; the SDK used to
-build the app is 6.8.2. The compiled QML units in the binary record `6.8.2` in their
-header and are silently rejected at startup on any other Qt version, so QML is compiled
-from source on every launch. Removing `qtquickcompiler` from `CONFIG` avoids this without
-any other effect on the build.
+**Qt version.** The firmware has Qt 6.10.3. The RK3566-6.11 SDK on GitHub (February 2026)
+has 6.8.2, so its compiled QML would be ignored (see Compiled QML); PocketBook's June 2026
+build of the same SDK has 6.10.3 and is the one releases use, so `qtquickcompiler` stays.
