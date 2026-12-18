@@ -84,6 +84,46 @@ AppTestCase {
         tryVerify(() => titlesIn(find("bookList")) === "The Martian, Neuromancer, Dune", 5000, "Z to A")
     }
 
+    // The sort of the library's last request for its first page
+    function lastSort() {
+        const requests = fakeServer.requests.filter(r => r.path === "/api/v1/libraries/1/books" && !r.body.filter)
+        const sort = requests.length > 0 ? requests[requests.length - 1].body.sort[0] : null
+        return sort ? sort.field + " " + sort.dir : ""
+    }
+
+    // The sort and its direction are kept for the next start
+    function test_sortKeptForNextStart() {
+        openMixedLibrary()
+        chooseSort("Author")
+        tryVerify(() => titlesIn(find("bookList")) === "Neuromancer, Dune, The Martian", 5000, "by author")
+        tap("iconButton", find("sortButton", find("bookList")))
+        tryVerify(() => lastSort() === "author desc", 5000, "reversed")
+
+        reopen()
+
+        tryVerify(() => find("bookList").count > 0, 5000, "the library loads")
+        compare(find("sortButton", find("bookList")).text, "By Author")
+        compare(lastSort(), "author desc")
+    }
+
+    // The next user starts with Title A to Z
+    function test_signingOutGoesBackToTitle() {
+        openMixedLibrary()
+        chooseSort("Author")
+        tryVerify(() => titlesIn(find("bookList")) === "Neuromancer, Dune, The Martian", 5000, "by author")
+        tap("menuButton")
+        tap("signOut")
+        verify(find("loginPage").visible)
+        fakeServer.respond("POST", "/api/v1/auth/login", 200, "auth/login-success.json")
+
+        reopen()
+        signIn(fakeServer.url, "reader", "right")
+
+        tryVerify(() => titlesIn(find("bookList")) === "Dune, Neuromancer, The Martian", 5000, "by title")
+        compare(find("sortButton", find("bookList")).text, "By Title")
+        compare(lastSort(), "title asc")
+    }
+
     function test_downloadedOnlyListsJustDownloads() {
         openMixedLibrary({books: [{id: 1, title: "Dune", authors: ["Frank Herbert"], formats: ["epub"],
                                    file: "Dune.epub"}]})

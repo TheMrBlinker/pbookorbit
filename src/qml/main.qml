@@ -139,7 +139,8 @@ Window {
     }
 
     // Signed in: sub-toolbar with filter and sort, the book list, and a footer for the
-    // Library sort and filter. Dates default to newest first, everything else to A-Z.
+    // Library sort and filter. Dates default to newest first, everything else to A-Z. The
+    // sort is kept between starts until signing out.
     ListQuery {
         id: libraryQuery
         sorts: [
@@ -148,7 +149,8 @@ Window {
             { name: qsTr("Author", "@Author"), by: qsTr("By Author", "@SortByAuthor"), field: "author", descending: false },
             { name: qsTr("Recently read"), by: qsTr("By Recently read"), field: "lastReadAt", descending: true }
         ]
-        sortIndex: 1   // Title, matching bookOrbit's default
+        defaultSortIndex: 1   // Title, matching bookOrbit's default
+        savedSort: bookOrbit.library.savedSort()
         // The session's, kept until signing out
         hasLibraries: true
         libraryId: bookOrbit.session.libraryId
@@ -207,7 +209,7 @@ Window {
         id: searchQuery
         filter: bookOrbit.searchFilter
         sorts: libraryQuery.sorts
-        sortIndex: 1
+        defaultSortIndex: 1
         hasLibraries: true
         allLibraries: true
         onLibraryChosen: (id) => {
@@ -317,7 +319,7 @@ Window {
     ListQuery {
         id: authorBooksQuery
         sorts: libraryQuery.sorts
-        sortIndex: 1
+        defaultSortIndex: 1
         hasLibraries: true
         allLibraries: true
         libraryId: root.booksOfLibraryId
@@ -341,7 +343,7 @@ Window {
         id: collectionBooksQuery
         sorts: libraryQuery.sorts.map(sort => sort.field === "addedAt" ? Object.assign({}, sort, { field: "collectionOrder" })
                                                                        : sort)
-        sortIndex: 1
+        defaultSortIndex: 1
         onApplied: root.applyBooksOf(collectionBooksQuery)
     }
     // Downloads (and details lookups) change the downloaded book list, and with it the
@@ -392,6 +394,14 @@ Window {
     Connections {
         target: bookOrbit.filter
         function onChanged() { root.filterChanged() }
+    }
+    // The next user starts with the library's default sort
+    Connections {
+        target: bookOrbit.session
+        function onSignedOut() {
+            libraryQuery.resetSort()
+            root.prepareLibrary()
+        }
     }
     // Going offline or back online changes what lists that aren't downloaded only show
     Connections {

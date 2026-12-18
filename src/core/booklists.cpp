@@ -23,11 +23,26 @@ LibraryBooks::LibraryBooks(Session *session, Database *database, Details *detail
     };
     nameCache();
     connect(session, &Session::libraryIdChanged, this, nameCache);
+
+    const QString sortField = m_database->text("librarySort");
+    if (!sortField.isEmpty()) {
+        m_sortField = sortField;
+        m_sortDescending = m_database->flag("librarySortDescending");
+    }
+}
+
+QVariantMap LibraryBooks::savedSort() const
+{
+    return {{"field", m_sortField}, {"descending", m_sortDescending}};
 }
 
 void LibraryBooks::setQuery(const QString &sortField, bool descending, const QStringList &formats,
                             bool localOnly, bool reload)
 {
+    if (sortField != m_sortField || descending != m_sortDescending) {
+        m_database->setText("librarySort", sortField);
+        m_database->setFlag("librarySortDescending", descending);
+    }
     setSortAndFilter(sortField, descending, formats, localOnly);
     if (reload)
         refresh();

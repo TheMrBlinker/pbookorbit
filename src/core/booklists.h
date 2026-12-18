@@ -10,7 +10,7 @@ class LibraryBooks : public PagedBookList
 public:
     LibraryBooks(Session *session, Database *database, Details *details, QObject *parent = nullptr);
 
-    // Sets the list's sort and filter, and reloads it.
+    // Sets the list's sort and filter, and reloads it. The sort is saved for next time.
     //   sortField   addedAt, title, author or lastReadAt
     //   descending  Z to A, or newest first
     //   formats     only books in these formats; empty for all
@@ -20,6 +20,8 @@ public:
                               bool localOnly = false, bool reload = true);
     // Reloads it from page one
     void reload() { refresh(); }
+    // The sort last set, or title A to Z: {field, descending}
+    Q_INVOKABLE QVariantMap savedSort() const;
 
 protected:
     // Those in the session's library

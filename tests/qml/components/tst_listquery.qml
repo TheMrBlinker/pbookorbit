@@ -18,7 +18,7 @@ UiTestCase {
                 { name: "Title", by: "By Title", field: "title", descending: false },
                 { name: "Author", by: "By Author", field: "author", descending: false }
             ]
-            sortIndex: 1
+            defaultSortIndex: 1
         }
     }
 
@@ -66,7 +66,7 @@ UiTestCase {
         verify(!query.descending(), "A to Z by author")
     }
 
-    // Back to the sort it was made with, unreversed, left for the view to apply
+    // Back to its default sort, unreversed, left for the view to apply
     function test_resetSort() {
         make()
         query.chooseSort(2)
@@ -78,6 +78,38 @@ UiTestCase {
         compare(query.sortName, "Title")
         verify(!query.sortReversed, "not reversed")
         compare(applied.count, 0)
+    }
+
+    // A saved sort and direction to start with
+    function test_startsWithTheSavedSort() {
+        make()
+        query = createTemporaryObject(listQuery, test, {savedSort: {field: "author", descending: true}})
+
+        compare(query.sortName, "Author")
+        verify(query.sortReversed, "reversed")
+        verify(query.descending(), "Z to A")
+    }
+
+    // Its default, for a sort it doesn't have
+    function test_unknownSavedSortStartsWithTheDefault() {
+        make()
+        query = createTemporaryObject(listQuery, test, {savedSort: {field: "rating", descending: true}})
+
+        compare(query.sortName, "Title")
+        verify(!query.sortReversed, "not reversed")
+    }
+
+    // Choosing another sort, or going back to the default, leaves the saved one
+    function test_savedSortCanBeChanged() {
+        make()
+        query = createTemporaryObject(listQuery, test, {savedSort: {field: "author", descending: true}})
+
+        query.chooseSort(0)
+        compare(query.sortName, "Date added")
+        verify(!query.sortReversed, "in its own direction")
+
+        query.resetSort()
+        compare(query.sortName, "Title")
     }
 
     function test_choosingWhatsChosenChangesNothing() {

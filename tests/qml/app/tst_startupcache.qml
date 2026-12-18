@@ -2,9 +2,8 @@ import QtQuick
 import "../helpers"
 
 // The library's first rows are saved once loaded, and shown when the app starts again
-// while it connects and the server answers. Only for the same sort and filter: the sort
-// isn't kept between starts, so only the default A-Z list is shown from the cache.
-// Signing out clears it.
+// while it connects and the server answers, in the sort it was left in. Only for the same
+// sort and filter. Signing out clears it.
 AppTestCase {
     name: "StartupCache"
 
@@ -57,8 +56,8 @@ AppTestCase {
         fakeServer.release("POST", refresh)
     }
 
-    // Rows saved in another order aren't shown for the A-Z list the app starts with
-    function test_otherSortIsntShownAtStart() {
+    // The app starts in the sort it was left in, with that sort's saved rows
+    function test_startShowsTheSavedSortsRows() {
         fakeServer.respond("POST", books, 200, "libraries/mixed-by-author.json", {sort: [{field: "author"}]})
         openLibrary("libraries/mixed.json", "libraries/mixed-jump-buckets.json")
         tryVerify(() => titlesIn(find("bookList")) === "Dune, Neuromancer, The Martian", 5000)
@@ -69,9 +68,9 @@ AppTestCase {
         fakeServer.hold("POST", refresh)
 
         reopen()
-        wait(500)
 
-        compare(find("bookList").count, 0, "nothing until the server answers")
+        tryVerify(() => titlesIn(find("bookList")) === "Neuromancer, Dune, The Martian", 5000, "the saved rows, by author")
+        compare(libraryRequests(), 2, "before the server is asked, past the first start's two")
         fakeServer.release("POST", refresh)
     }
 

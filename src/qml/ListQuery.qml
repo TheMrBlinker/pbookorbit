@@ -64,11 +64,14 @@ QtObject {
     // Whether the view has a filter button
     readonly property bool hasFilter: hasContentType || libraryOptions.length > 0
 
-    property int sortIndex: 0
-    property bool sortReversed: false
-    // The sort it started with, for reset()
-    property int firstSortIndex: 0
-    Component.onCompleted: firstSortIndex = sortIndex
+    // The sort it goes back to on resetSort(), and starts with unless savedSort is one of
+    // its sorts
+    property int defaultSortIndex: 0
+    // A sort to start with, {field, descending}, such as the one it was left in
+    property var savedSort: null
+    readonly property int savedSortIndex: savedSort ? sorts.findIndex(sort => sort.field === savedSort.field) : -1
+    property int sortIndex: savedSortIndex >= 0 ? savedSortIndex : defaultSortIndex
+    property bool sortReversed: savedSortIndex >= 0 && sorts[savedSortIndex].descending !== savedSort.descending
     // Only books on the device, combined with the content type: as chosen, and always
     // while offline. Back online, the lists return to the choice.
     readonly property bool downloadedChosen: filter.downloadedOnly
@@ -100,9 +103,9 @@ QtObject {
         sortReversed = !sortReversed
         applied()
     }
-    // Back to the sort it started with, in its default direction, without applying it
+    // Back to its default sort, in that sort's direction, without applying it
     function resetSort() {
-        sortIndex = firstSortIndex
+        sortIndex = defaultSortIndex
         sortReversed = false
     }
     // A library, or all of them for -1
